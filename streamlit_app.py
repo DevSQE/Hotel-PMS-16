@@ -31,7 +31,7 @@ def main() -> None:
         st.caption(f"{user['full_name']} · {'Chủ' if user['role'] == 'owner' else 'Nhân viên'}")
         page = st.radio("Mục", list(PAGES), label_visibility="collapsed")
         if db.is_demo():
-            st.caption("Chế độ demo · dữ liệu mẫu, tải lại trang sẽ về như ban đầu.")
+            st.caption("Chế độ demo · dữ liệu chỉ lưu trong phiên, tải lại trang sẽ xoá.")
         if st.button("Đăng xuất"):
             auth.sign_out()
             st.rerun()

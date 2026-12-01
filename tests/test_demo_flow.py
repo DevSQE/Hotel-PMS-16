@@ -6,13 +6,14 @@ from pathlib import Path
 import pytest
 
 from app.demo_store import DemoDB, DemoError, seed
+from tests.fixtures import sample_db
 from app.fmt import now_vn, to_iso
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def store(role="owner"):
-    return DemoDB(seed(), role)
+    return sample_db(role)
 
 
 def room_id(d, code):
@@ -101,3 +102,14 @@ def test_staff_limits_and_dashboard_roles():
         d.fn_checkout(stay["id"], p_discount=999999)
     assert "hom_nay" in store("owner").fn_dashboard()
     assert store("owner").fn_dashboard()["cong_no_tong"] == 260000
+
+
+def test_app_starts_clean_without_fake_data():
+    d = DemoDB(seed(), "owner")
+    s = d.s
+    assert len(s["rooms"]) == 16 and all(r["status"] == "trong" and not r["needs_cleaning"] for r in s["rooms"])
+    for k in ("customers", "identity", "stays", "invoices", "payments", "orders", "deposits"):
+        assert s[k] == [], k
+    dash = d.fn_dashboard()
+    assert dash["phong"]["trong"] == 16 and dash["hom_nay"]["thuc_thu"] == 0 and dash["cong_no_tong"] == 0
+    assert dash["luu_tru"]["chua_khai"] == 0

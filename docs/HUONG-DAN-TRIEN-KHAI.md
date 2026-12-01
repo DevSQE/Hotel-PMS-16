@@ -1,7 +1,7 @@
 # Hướng dẫn triển khai
 
 ## Chạy bản demo (không cần Supabase)
-Nếu **không** khai báo Secrets, app tự chạy ở chế độ demo: dữ liệu mẫu (16 phòng, khách, đồ uống) nằm trong bộ nhớ, bấm "Vào bằng Chủ" hoặc "Vào bằng Nhân viên" là dùng được. Tải lại trang thì dữ liệu về như ban đầu.
+Nếu **không** khai báo Secrets, app tự chạy ở chế độ demo: bắt đầu **trống** (chỉ có 16 phòng, bảng giá và danh mục đồ uống, không có khách hay hoá đơn giả), dữ liệu bạn nhập nằm trong bộ nhớ, bấm "Vào bằng Chủ" hoặc "Vào bằng Nhân viên" là dùng được. Tải lại trang thì dữ liệu bạn nhập bị xoá.
 - Streamlit Cloud: Repository `DevSQE/Hotel-PMS-16`, Branch `python-streamlit`, Main file path `streamlit_app.py`, để trống Secrets.
 - Trên máy: `pip install -r requirements.txt && streamlit run streamlit_app.py`
 

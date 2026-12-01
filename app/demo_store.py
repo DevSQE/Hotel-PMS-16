@@ -1,6 +1,7 @@
 """Kho dữ liệu demo trong bộ nhớ, bắt chước các hàm/view của Supabase mà giao diện đang gọi.
 
-Dùng khi chưa cấu hình Supabase. Dữ liệu nằm trong phiên trình duyệt: tải lại trang là về dữ liệu mẫu.
+Dùng khi chưa cấu hình Supabase. Bắt đầu SẠCH: chỉ có 16 phòng, bảng giá và danh mục đồ uống;
+không có khách, lượt ở, hoá đơn hay thanh toán giả. Dữ liệu nằm trong phiên trình duyệt.
 """
 from __future__ import annotations
 
@@ -18,8 +19,6 @@ PRODUCTS = [("Nước suối Aquafina", "nuoc_suoi", 10000, 5000, 24), ("Coca-Co
             ("Pepsi lon", "nuoc_ngot", 15000, 9000, 12), ("Trà xanh không độ", "tra", 15000, 9000, 10),
             ("Bia Tiger lon", "bia", 25000, 17000, 30), ("Bia Heineken lon", "bia", 30000, 21000, 3),
             ("Number 1 / Sting", "tang_luc", 15000, 9000, 14), ("Mì ly Hảo Hảo", "mi_snack", 20000, 12000, 8)]
-CUSTOMERS = [("Nguyễn Văn Hùng", "0905123456"), ("Trần Thị Mai", "0987654321"), ("Lê Quốc Bảo", "0912000111"),
-             ("Phạm Thị Lan", "0933222444"), ("Võ Minh Tuấn", "0977888999")]
 
 
 class DemoError(Exception):
@@ -38,35 +37,9 @@ def seed() -> dict:
     for i, (code, fl, tp, mg) in enumerate(ROOMS, 1):
         db["rooms"].append({"id": i, "code": code, "floor": fl, "room_type": tp, "max_guests": mg, "status": "trong",
                             "needs_cleaning": False, "sort_order": i, "is_active": True})
-    for n, p in CUSTOMERS:
-        db["seq"]["cust"] += 1
-        db["customers"].append({"id": db["seq"]["cust"], "full_name": n, "phone": p, "is_blacklist": False})
     for i, (n, cat, price, cost, qty) in enumerate(PRODUCTS, 1):
         db["products"].append({"product_id": i, "name": n, "category": cat, "selling_price": price,
                                "purchase_price": cost, "ton_kho": qty, "min_stock": 5, "is_active": True})
-    room = lambda c: next(r for r in db["rooms"] if r["code"] == c)
-    # Khách đang ở
-    for code, cust, rt, in_off, out_off in [("P102", 1, "dem", timedelta(hours=-14), timedelta(hours=1)),
-                                            ("P201", 2, "ngay", timedelta(hours=-20), timedelta(hours=4)),
-                                            ("P301", 3, "gio", timedelta(hours=-1, minutes=-10), timedelta(minutes=50))]:
-        r = room(code)
-        db["seq"]["stay"] += 1
-        cfg = db["rates"][r["room_type"]][rt]
-        db["stays"].append({"id": db["seq"]["stay"], "room_id": r["id"], "customer_id": cust, "rental_type": rt,
-                            "actual_in": now + in_off, "expected_out": now + out_off, "actual_out": None,
-                            "guest_count": 1, "rate_snapshot": {"config": deepcopy(cfg)}})
-        r["status"] = "dang_thue"
-    db["rooms"][2].update(status="dang_ve_sinh", needs_cleaning=True)      # P103
-    db["rooms"][11].update(status="bao_tri")                                # P304
-    db["deposits"].append({"id": 1, "customer_id": 2, "amount": 200000, "status": "dang_giu"})
-    # Một hoá đơn cũ còn nợ để màn tổng quan có công nợ
-    db["seq"]["inv"] += 1
-    db["invoices"].append({"id": 1, "code": "HD-0001", "kind": "phong", "stay_id": None, "customer_id": 4,
-                           "subtotal": 560000, "discount": 0, "deposit_applied": 0, "total": 560000,
-                           "status": "da_chot", "issued_at": now - timedelta(days=1)})
-    db["payments"].append({"id": 1, "invoice_id": 1, "amount": 300000, "method": "tien_mat", "bank_confirmed": True,
-                           "paid_at": now - timedelta(days=1)})
-    db["seq"]["pay"] = 1
     return db
 
 
