@@ -1,0 +1,33 @@
+# Hướng dẫn triển khai (Streamlit + Supabase, 0 đồng/tháng)
+
+## 1. Tạo database trên Supabase
+1. Tạo project miễn phí tại supabase.com.
+2. Vào **SQL Editor**, chạy lần lượt 17 file trong `supabase/migrations/` theo thứ tự số (000001 → 000017). Mỗi file chạy một lần.
+3. Vào **Authentication → Users → Add user**, tạo tài khoản chủ (email + mật khẩu, tick "Auto Confirm User"). Sao chép UUID của user đó.
+4. Trong SQL Editor chạy (thay UUID, tên đăng nhập, họ tên):
+   ```sql
+   INSERT INTO profiles (id, username, full_name, role, can_view_identity, can_export_identity)
+   VALUES ('UUID-CUA-CHU', 'chu', 'Nguyễn Văn A', 'owner', true, true);
+   ```
+5. Nhân viên: tạo user tương tự, nhưng `role = 'staff'` và để `can_view_identity = false`.
+6. Vào **Settings → API**, chép **Project URL** và **anon public key**. Không dùng `service_role` key.
+
+## 2. Chạy thử trên máy
+```
+pip install -r requirements.txt
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # điền url + anon_key
+streamlit run streamlit_app.py
+```
+
+## 3. Đưa lên Streamlit Community Cloud
+- Repository `DevSQE/Hotel-PMS-16`, Branch `python-streamlit` (hoặc `main` sau khi gộp), Main file path `streamlit_app.py`.
+- Trong **Advanced settings → Secrets** dán:
+  ```
+  [supabase]
+  url = "https://xxxx.supabase.co"
+  anon_key = "..."
+  ```
+
+## Phạm vi hiện tại
+Đã có: đăng nhập, tổng quan, sơ đồ phòng, nhận phòng, trả phòng + thanh toán, bán đồ uống.
+Chưa có (còn trong bản HTML mẫu ở `desktop/`): đặt phòng, khách hàng, khai báo lưu trú, bảng giá, thuê tháng, hoá đơn, thu chi, báo cáo, người dùng, cài đặt, sao lưu.

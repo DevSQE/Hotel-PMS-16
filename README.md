@@ -3,18 +3,16 @@
 Hệ thống quản lý nhà nghỉ 16 phòng: tiếng Việt, VND, múi giờ Asia/Ho_Chi_Minh. Chi phí 0 USD/tháng (Cloudflare Pages + Supabase Free).
 
 ## Cấu trúc
-- `desktop/` — giao diện Windows (HTML một file, bọc được trong Electron)
-  - `index.html`: bản đã ghép, mở thẳng bằng trình duyệt để chạy thử (dữ liệu mẫu trong bộ nhớ)
-  - `layer1..5.js`, `desktop.css`, `shell.html`: mã nguồn từng lớp giao diện
-  - `build.py`: ghép `demo/index.html` + các lớp thành `app.html` (`python3 desktop/build.py`)
-- `demo/index.html` — bản demo di động, chứa toàn bộ logic nghiệp vụ (tính giá, kho, hoá đơn, CCCD…)
+- `streamlit_app.py`, `app/` — ứng dụng Python (Streamlit) gọi các hàm SQL qua Supabase. Quy tắc giá/kho/hoá đơn nằm ở database.
 - `supabase/migrations/` — 17 file SQL (chưa chạy thử trên Postgres thật) + `README-DATABASE.md`
+- `tests/` — kiểm tra logic Python (`python -m pytest tests`)
+- `docs/HUONG-DAN-TRIEN-KHAI.md` — các bước tạo Supabase và deploy
+- `desktop/`, `demo/` — bản HTML mẫu (dữ liệu giả trong trình duyệt), dùng làm tham chiếu giao diện và quy tắc
 
 ## Lưu ý
 - Dữ liệu trong demo là dữ liệu mẫu; bản thật cần nối Supabase theo bộ SQL.
 - Ứng dụng không tự gửi khai báo lưu trú lên cổng Công an.
 - Chưa có file cài `.exe` (cần đóng gói Electron trên máy Windows).
 
-## Triển khai (miễn phí)
-`streamlit_app.py` nạp `desktop/index.html` để chạy trên Streamlit Community Cloud (Main file path = `streamlit_app.py`, branch `main`). Giao diện vẫn là HTML/JavaScript. Cách khác:
-- Cloudflare Pages: kết nối repo, Framework preset = None, Build command để trống, **Build output directory = `desktop`**.
+## Triển khai
+Xem `docs/HUONG-DAN-TRIEN-KHAI.md`.

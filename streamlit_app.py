@@ -1,20 +1,47 @@
-"""Mini Hotel PMS 16 — điểm vào cho Streamlit Community Cloud.
+"""Mini Hotel PMS 16 — ứng dụng Streamlit + Supabase.
 
-Nạp giao diện đã ghép (desktop/index.html) và hiển thị toàn màn hình.
-Dữ liệu hiện là dữ liệu mẫu chạy trong trình duyệt, chưa lưu lên máy chủ.
+Giao diện bằng Python; mọi quy tắc nghiệp vụ (giá, kho, hoá đơn, cọc, phân quyền)
+nằm trong database (supabase/migrations) và được gọi qua RPC.
 """
-from pathlib import Path
-
 import streamlit as st
-import streamlit.components.v1 as components
 
-st.set_page_config(page_title="Mini Hotel PMS 16", page_icon="🏨",
-                   layout="wide", initial_sidebar_state="collapsed")
-st.markdown(
-    "<style>header,footer,#MainMenu{visibility:hidden;height:0}"
-    ".block-container{padding:0!important;max-width:100%!important}</style>",
-    unsafe_allow_html=True,
-)
+from app import auth, db
+from app.pages_core import dashboard, room_board
+from app.pages_frontdesk import checkin, checkout
+from app.pages_minibar import minibar
 
-HTML = Path(__file__).parent / "desktop" / "index.html"
-components.html(HTML.read_text(encoding="utf-8"), height=900, scrolling=True)
+st.set_page_config(page_title="Mini Hotel PMS 16", page_icon="🏨", layout="wide")
+
+PAGES = {
+    "Tổng quan": dashboard,
+    "Sơ đồ phòng": room_board,
+    "Nhận phòng": checkin,
+    "Trả phòng": checkout,
+    "Đồ uống / Mini-bar": minibar,
+}
+
+
+def main() -> None:
+    try:
+        db.client()
+    except db.DBError as e:
+        st.error(str(e))
+        st.stop()
+    user = auth.current_user()
+    if not user:
+        auth.login_screen()
+        return
+    with st.sidebar:
+        st.markdown("### 🏨 Mini Hotel PMS")
+        st.caption(f"{user['full_name']} · {'Chủ' if user['role'] == 'owner' else 'Nhân viên'}")
+        page = st.radio("Mục", list(PAGES), label_visibility="collapsed")
+        if st.button("Đăng xuất"):
+            auth.sign_out()
+            st.rerun()
+    try:
+        PAGES[page]()
+    except db.DBError as e:
+        st.error(str(e))
+
+
+main()
