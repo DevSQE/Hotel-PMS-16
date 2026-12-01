@@ -3,7 +3,7 @@
 Hệ thống quản lý nhà nghỉ 16 phòng: tiếng Việt, VND, múi giờ Asia/Ho_Chi_Minh. Chi phí 0 USD/tháng (Cloudflare Pages + Supabase Free).
 
 ## Cấu trúc
-- `streamlit_app.py`, `app/` — ứng dụng Python (Streamlit) gọi các hàm SQL qua Supabase. Quy tắc giá/kho/hoá đơn nằm ở database.
+- `streamlit_app.py`, `app/` — ứng dụng Python (Streamlit). Có Supabase thì gọi các hàm SQL (giá/kho/hoá đơn nằm ở database); chưa có thì chạy demo với dữ liệu mẫu (`app/demo_store.py`, `app/pricing.py`).
 - `supabase/migrations/` — 17 file SQL (chưa chạy thử trên Postgres thật) + `README-DATABASE.md`
 - `tests/` — kiểm tra logic Python (`python -m pytest tests`)
 - `docs/HUONG-DAN-TRIEN-KHAI.md` — các bước tạo Supabase và deploy

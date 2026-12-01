@@ -28,9 +28,16 @@ def sign_in(email: str, password: str) -> None:
     st.session_state["user"] = prof[0]
 
 
+def demo_login(role: str) -> None:
+    st.session_state["user"] = {"id": "demo", "username": role, "role": role, "is_active": True,
+                                "can_view_identity": role == "owner",
+                                "full_name": "Nguyễn Văn A (chủ)" if role == "owner" else "Lê Thị B (nhân viên)"}
+
+
 def sign_out() -> None:
     try:
-        db.client().auth.sign_out()
+        if not db.is_demo():
+            db.client().auth.sign_out()
     finally:
         for k in list(st.session_state.keys()):
             del st.session_state[k]
@@ -39,6 +46,16 @@ def sign_out() -> None:
 def login_screen() -> None:
     st.markdown("<h2 style='margin-bottom:0'>Mini Hotel PMS</h2><p style='color:#64748B'>Đăng nhập để tiếp tục</p>",
                 unsafe_allow_html=True)
+    if db.is_demo():
+        st.info("Bản demo: dữ liệu mẫu, không lưu lại. Chọn vai trò để vào.")
+        c1, c2 = st.columns(2)
+        if c1.button("Vào bằng Chủ", type="primary", use_container_width=True):
+            demo_login("owner")
+            st.rerun()
+        if c2.button("Vào bằng Nhân viên", use_container_width=True):
+            demo_login("staff")
+            st.rerun()
+        return
     with st.form("login"):
         email = st.text_input("Email")
         pw = st.text_input("Mật khẩu", type="password")

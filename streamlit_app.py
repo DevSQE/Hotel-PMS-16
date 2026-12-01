@@ -22,11 +22,6 @@ PAGES = {
 
 
 def main() -> None:
-    try:
-        db.client()
-    except db.DBError as e:
-        st.error(str(e))
-        st.stop()
     user = auth.current_user()
     if not user:
         auth.login_screen()
@@ -35,6 +30,8 @@ def main() -> None:
         st.markdown("### 🏨 Mini Hotel PMS")
         st.caption(f"{user['full_name']} · {'Chủ' if user['role'] == 'owner' else 'Nhân viên'}")
         page = st.radio("Mục", list(PAGES), label_visibility="collapsed")
+        if db.is_demo():
+            st.caption("Chế độ demo · dữ liệu mẫu, tải lại trang sẽ về như ban đầu.")
         if st.button("Đăng xuất"):
             auth.sign_out()
             st.rerun()

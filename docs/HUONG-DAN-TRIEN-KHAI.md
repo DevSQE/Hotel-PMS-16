@@ -1,4 +1,11 @@
-# Hướng dẫn triển khai (Streamlit + Supabase, 0 đồng/tháng)
+# Hướng dẫn triển khai
+
+## Chạy bản demo (không cần Supabase)
+Nếu **không** khai báo Secrets, app tự chạy ở chế độ demo: dữ liệu mẫu (16 phòng, khách, đồ uống) nằm trong bộ nhớ, bấm "Vào bằng Chủ" hoặc "Vào bằng Nhân viên" là dùng được. Tải lại trang thì dữ liệu về như ban đầu.
+- Streamlit Cloud: Repository `DevSQE/Hotel-PMS-16`, Branch `python-streamlit`, Main file path `streamlit_app.py`, để trống Secrets.
+- Trên máy: `pip install -r requirements.txt && streamlit run streamlit_app.py`
+
+## Chạy thật với Supabase (0 đồng/tháng)
 
 ## 1. Tạo database trên Supabase
 1. Tạo project miễn phí tại supabase.com.

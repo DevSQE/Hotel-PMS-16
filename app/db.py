@@ -9,6 +9,29 @@ class DBError(Exception):
     """Lỗi từ database, đã đổi thành thông báo tiếng Việt/ngắn gọn."""
 
 
+def is_demo() -> bool:
+    """Chưa cấu hình Supabase -> chạy bản demo với dữ liệu mẫu trong bộ nhớ."""
+    try:
+        return not (st.secrets["supabase"]["url"] and st.secrets["supabase"]["anon_key"])
+    except Exception:
+        return True
+
+
+def _demo():
+    from .demo_store import DemoDB, seed
+    state = st.session_state.setdefault("demo_state", seed())
+    role = (st.session_state.get("user") or {}).get("role", "owner")
+    return DemoDB(state, role)
+
+
+def _run_demo(method: str, *a, **kw):
+    from .demo_store import DemoError
+    try:
+        return getattr(_demo(), method)(*a, **kw)
+    except DemoError as e:
+        raise DBError(str(e)) from e
+
+
 def _cfg() -> tuple[str, str]:
     try:
         s = st.secrets["supabase"]
@@ -33,6 +56,8 @@ def friendly(e: Exception) -> str:
 
 
 def rpc(name: str, params: dict | None = None):
+    if is_demo():
+        return _run_demo("rpc", name, params or {})
     try:
         return client().rpc(name, params or {}).execute().data
     except Exception as e:
@@ -41,6 +66,8 @@ def rpc(name: str, params: dict | None = None):
 
 def select(table: str, columns: str = "*", *, eq: dict | None = None, order: str | None = None,
            desc: bool = False, limit: int | None = None, ilike: tuple[str, str] | None = None):
+    if is_demo():
+        return _run_demo("select", table, columns, eq=eq, order=order, desc=desc, limit=limit, ilike=ilike)
     try:
         q = client().table(table).select(columns)
         for k, v in (eq or {}).items():
@@ -57,6 +84,8 @@ def select(table: str, columns: str = "*", *, eq: dict | None = None, order: str
 
 
 def insert(table: str, row: dict):
+    if is_demo():
+        return _run_demo("insert", table, row)
     try:
         res = client().table(table).insert(row).execute().data
         return res[0] if res else None
@@ -65,6 +94,8 @@ def insert(table: str, row: dict):
 
 
 def upsert(table: str, row: dict):
+    if is_demo():
+        return _run_demo("upsert", table, row)
     try:
         return client().table(table).upsert(row).execute().data
     except Exception as e:
