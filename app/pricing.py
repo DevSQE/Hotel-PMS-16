@@ -38,6 +38,22 @@ DEFAULT_RATES = {
         "thang": {"gia": 3500000},
     },
 }
+MONEY_KEYS = {"gia", "gia_gio_dau", "gia_gio_tiep", "gia_moi_ngay", "phu_thu_qua_gio", "phu_thu_tre_moi_gio",
+              "phi_tra_tre_moi_gio"}
+
+
+def blank_rates() -> dict:
+    """Bảng giá trống cho website mới: giữ quy tắc (giờ, ân hạn…), mọi số tiền = 0 để chủ nhập."""
+    from copy import deepcopy
+    out = deepcopy(DEFAULT_RATES)
+    for plans in out.values():
+        for cfg in plans.values():
+            for k in cfg:
+                if k in MONEY_KEYS:
+                    cfg[k] = 0
+    return out
+
+
 EXTRA_GUEST_FEE = 80000   # phụ thu mỗi khách vượt, mỗi đêm/ngày
 
 

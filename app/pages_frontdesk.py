@@ -10,6 +10,11 @@ from .logic import (PAY_METHOD, RENTAL, ROOM_TYPE, default_expected_out, price_l
                     validate_checkin, validate_discount)
 
 
+def _price_hint(msg: str) -> str:
+    low = msg.lower()
+    return msg + " Chủ vào Thiết lập → Bảng giá để nhập." if "chưa" in low or "chua" in low else msg
+
+
 def _price_table(price: dict) -> None:
     rows = price_lines(price)
     if rows:
@@ -103,9 +108,9 @@ def checkin() -> None:
                                               "p_time_out": to_iso(exp), "p_guest_count": guests,
                                               "p_expected_out": to_iso(exp)})
         except db.DBError as e:
-            errs.append(str(e))
+            errs.append(_price_hint(str(e)))
     if price and not price.get("ok", True):
-        errs.append(price.get("message", "Chưa tính được giá."))
+        errs.append(_price_hint(price.get("message", "Chưa tính được giá.")))
         price = None
     if price:
         st.subheader("Tạm tính tiền phòng")

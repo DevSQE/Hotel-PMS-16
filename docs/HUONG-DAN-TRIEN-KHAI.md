@@ -38,3 +38,8 @@ streamlit run streamlit_app.py
 ## Phạm vi hiện tại
 Đã có: đăng nhập, tổng quan, sơ đồ phòng, nhận phòng, trả phòng + thanh toán, bán đồ uống.
 Chưa có (còn trong bản HTML mẫu ở `desktop/`): đặt phòng, khách hàng, khai báo lưu trú, bảng giá, thuê tháng, hoá đơn, thu chi, báo cáo, người dùng, cài đặt, sao lưu.
+
+
+## Website mới nguyên
+
+Bản demo không có dữ liệu giả: 16 phòng đều trống, bảng giá = 0, chưa có đồ uống. Vào bằng **Chủ**, mở mục **Thiết lập** để nhập bảng giá, thêm đồ uống và nhập kho, đổi tên/thêm phòng. Dữ liệu demo nằm trong phiên trình duyệt nên mất khi tải lại trang.

@@ -16,8 +16,48 @@ def store(role="owner"):
     return sample_db(role)
 
 
+def blank(role="owner"):
+    return DemoDB(seed(), role)
+
+
 def room_id(d, code):
     return next(r["id"] for r in d.s["rooms"] if r["code"] == code)
+
+
+def test_fresh_site_has_no_fake_data():
+    d = blank()
+    s = d.s
+    assert len(s["rooms"]) == 16 and all(r["status"] == "trong" and not r["needs_cleaning"] for r in s["rooms"])
+    for k in ("customers", "identity", "stays", "invoices", "payments", "orders", "deposits", "products"):
+        assert s[k] == [], k
+    assert d.fn_dashboard()["phong"]["trong"] == 16
+    assert d.fn_dashboard()["cong_no_tong"] == 0
+    # bảng giá trống: mọi số tiền = 0, chưa cho nhận phòng cho tới khi chủ nhập giá
+    assert s["rates"]["doi"]["ngay"]["gia"] == 0 and s["rates"]["doi"]["dem"]["gia"] == 0
+    exp = now_vn() + timedelta(days=1)
+    with pytest.raises(DemoError, match="Chưa cấu hình giá"):
+        d.rpc("fn_checkin", {"p_room_id": room_id(d, "P101"), "p_customer_id": 1, "p_rental_type": "ngay",
+                             "p_expected_out": to_iso(exp)})
+
+
+def test_owner_setup_and_staff_blocked():
+    d = blank()
+    cfg = dict(d.s["rates"]["don"]["gio"], gia_gio_dau=90000)
+    d.rpc("fn_update_rate_plan", {"p_room_type": "don", "p_rental_type": "gio", "p_config": cfg})
+    assert d.select("rate_plans", eq={"room_type": "don", "rental_type": "gio", "effective_to": None})[0]["config"]["gia_gio_dau"] == 90000
+    rid = d.rpc("fn_add_room", {"p_code": "P501", "p_floor": 5, "p_room_type": "doi"})
+    d.rpc("fn_rename_room", {"p_room_id": rid, "p_new_code": "P502"})
+    assert d._room(rid)["code"] == "P502" and d._room(rid)["max_guests"] == 2
+    with pytest.raises(DemoError):
+        d.rpc("fn_add_room", {"p_code": "p101", "p_floor": 1, "p_room_type": "doi"})       # trùng mã (không phân biệt hoa thường)
+    with pytest.raises(DemoError):
+        d.rpc("fn_rename_room", {"p_room_id": rid, "p_new_code": "P101"})
+    s = blank("staff")
+    for call in (lambda: s.rpc("fn_add_room", {"p_code": "X", "p_floor": 1, "p_room_type": "don"}),
+                 lambda: s.rpc("fn_update_rate_plan", {"p_room_type": "don", "p_rental_type": "gio", "p_config": {}}),
+                 lambda: s.insert("products", {"name": "x"})):
+        with pytest.raises(DemoError):
+            call()
 
 
 def test_page_rpc_calls_match_store_and_sql_signatures():
@@ -76,11 +116,11 @@ def test_minibar_stock_and_room_bill():
     d = store()
     stay = next(s for s in d.s["stays"] if d._room(s["room_id"])["code"] == "P102")
     o = d.rpc("fn_create_service_order", {"p_room_id": stay["room_id"], "p_stay_id": stay["id"],
-                                          "p_items": [{"product_id": 1, "quantity": 2}, {"product_id": 6, "quantity": 1}]})
+                                          "p_items": [{"product_id": 1, "quantity": 2}, {"product_id": 3, "quantity": 1}]})
     assert o["total"] == 2 * 10000 + 30000
     d.rpc("fn_confirm_service_order", {"p_order_id": o["service_order_id"]})
     prod = {p["product_id"]: p for p in d.s["products"]}
-    assert prod[1]["ton_kho"] == 22 and prod[6]["ton_kho"] == 2
+    assert prod[1]["ton_kho"] == 22 and prod[3]["ton_kho"] == 23
     board = next(r for r in d.room_board() if r["code"] == "P102")
     assert board["drinks_pending"] == 50000
     out = d.rpc("fn_checkout", {"p_stay_id": stay["id"]})
@@ -88,7 +128,7 @@ def test_minibar_stock_and_room_bill():
     assert any(i["kind"] == "do_uong" for i in inv["items"])
     with pytest.raises(DemoError):                                  # hết hàng
         o2 = d.rpc("fn_create_service_order", {"p_room_id": 1, "p_stay_id": 1,
-                                               "p_items": [{"product_id": 6, "quantity": 5}]})
+                                               "p_items": [{"product_id": 3, "quantity": 99}]})
         d.rpc("fn_confirm_service_order", {"p_order_id": o2["service_order_id"]})
 
 
@@ -102,14 +142,3 @@ def test_staff_limits_and_dashboard_roles():
         d.fn_checkout(stay["id"], p_discount=999999)
     assert "hom_nay" in store("owner").fn_dashboard()
     assert store("owner").fn_dashboard()["cong_no_tong"] == 260000
-
-
-def test_app_starts_clean_without_fake_data():
-    d = DemoDB(seed(), "owner")
-    s = d.s
-    assert len(s["rooms"]) == 16 and all(r["status"] == "trong" and not r["needs_cleaning"] for r in s["rooms"])
-    for k in ("customers", "identity", "stays", "invoices", "payments", "orders", "deposits"):
-        assert s[k] == [], k
-    dash = d.fn_dashboard()
-    assert dash["phong"]["trong"] == 16 and dash["hom_nay"]["thuc_thu"] == 0 and dash["cong_no_tong"] == 0
-    assert dash["luu_tru"]["chua_khai"] == 0

@@ -71,7 +71,7 @@ def select(table: str, columns: str = "*", *, eq: dict | None = None, order: str
     try:
         q = client().table(table).select(columns)
         for k, v in (eq or {}).items():
-            q = q.eq(k, v)
+            q = q.is_(k, "null") if v is None else q.eq(k, v)
         if ilike:
             q = q.ilike(ilike[0], ilike[1])
         if order:
@@ -98,5 +98,17 @@ def upsert(table: str, row: dict):
         return _run_demo("upsert", table, row)
     try:
         return client().table(table).upsert(row).execute().data
+    except Exception as e:
+        raise DBError(friendly(e)) from e
+
+
+def update(table: str, row: dict, eq: dict):
+    if is_demo():
+        return _run_demo("update", table, row, eq)
+    try:
+        q = client().table(table).update(row)
+        for k, v in eq.items():
+            q = q.eq(k, v)
+        return q.execute().data
     except Exception as e:
         raise DBError(friendly(e)) from e

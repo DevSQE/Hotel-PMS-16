@@ -9,18 +9,12 @@ from copy import deepcopy
 from datetime import timedelta
 
 from .fmt import now_vn, parse_ts
-from .pricing import DEFAULT_RATES, calc_price
+from .pricing import blank_rates, calc_price
 
 ROOMS = [("P101", 1, "doi", 2), ("P102", 1, "doi", 2), ("P103", 1, "doi", 2), ("P104", 1, "doi", 2),
          ("P201", 2, "doi", 2), ("P202", 2, "doi", 2), ("P203", 2, "doi", 2), ("P204", 2, "doi", 2),
          ("P301", 3, "don", 1), ("P302", 3, "don", 1), ("P303", 3, "don", 1), ("P304", 3, "don", 1),
          ("P401", 4, "don", 1), ("P402", 4, "don", 1), ("P403", 4, "don", 1), ("P404", 4, "don", 1)]
-PRODUCTS = [("Nước suối Aquafina", "nuoc_suoi", 10000, 5000, 24), ("Coca-Cola lon", "nuoc_ngot", 15000, 9000, 18),
-            ("Pepsi lon", "nuoc_ngot", 15000, 9000, 12), ("Trà xanh không độ", "tra", 15000, 9000, 10),
-            ("Bia Tiger lon", "bia", 25000, 17000, 30), ("Bia Heineken lon", "bia", 30000, 21000, 3),
-            ("Number 1 / Sting", "tang_luc", 15000, 9000, 14), ("Mì ly Hảo Hảo", "mi_snack", 20000, 12000, 8)]
-
-
 class DemoError(Exception):
     pass
 
@@ -30,16 +24,14 @@ def _iso(d):
 
 
 def seed() -> dict:
-    now = now_vn()
-    db = {"seq": {"stay": 0, "inv": 0, "order": 0, "pay": 0, "cust": 0, "dep": 0},
+    """Website mới nguyên: có 16 phòng (đều trống) và bảng giá trống. Không có khách, giao dịch, đồ uống."""
+    db = {"seq": {"stay": 0, "inv": 0, "order": 0, "pay": 0, "cust": 0, "dep": 0, "room": 0, "prod": 0},
           "rooms": [], "customers": [], "identity": [], "stays": [], "invoices": [], "payments": [],
-          "orders": [], "deposits": [], "products": [], "rates": deepcopy(DEFAULT_RATES), "audit": []}
+          "orders": [], "deposits": [], "products": [], "rates": blank_rates(), "audit": []}
     for i, (code, fl, tp, mg) in enumerate(ROOMS, 1):
         db["rooms"].append({"id": i, "code": code, "floor": fl, "room_type": tp, "max_guests": mg, "status": "trong",
                             "needs_cleaning": False, "sort_order": i, "is_active": True})
-    for i, (n, cat, price, cost, qty) in enumerate(PRODUCTS, 1):
-        db["products"].append({"product_id": i, "name": n, "category": cat, "selling_price": price,
-                               "purchase_price": cost, "ton_kho": qty, "min_stock": 5, "is_active": True})
+    db["seq"]["room"] = len(ROOMS)
     return db
 
 
@@ -265,12 +257,66 @@ class DemoDB:
             o["invoice_id"] = inv_id
         return {"ok": True, "invoice_id": inv_id, "total": o["total"], "canh_bao_ton_kho": low}
 
+    # ------------------------------------------------------------ thiết lập (chỉ chủ)
+    def _owner(self):
+        if self.role != "owner":
+            raise DemoError("Chi chu nha nghi duoc thiet lap.")
+
+    def fn_update_rate_plan(self, p_room_type, p_rental_type, p_config):
+        self._owner()
+        self.s["rates"][p_room_type][p_rental_type] = dict(p_config)
+        return 1
+
+    def fn_stock_transaction(self, p_product_id, p_kind, p_quantity, p_unit_cost=None, p_note=None, p_create_expense=False):
+        self._owner()
+        pr = next((x for x in self.s["products"] if x["product_id"] == p_product_id), None)
+        if not pr:
+            raise DemoError("San pham khong ton tai.")
+        if p_kind in ("nhap_kho", "tra_lai"):
+            if p_quantity <= 0:
+                raise DemoError("So luong phai lon hon 0.")
+            pr["ton_kho"] += p_quantity
+            if p_unit_cost:
+                pr["purchase_price"] = int(p_unit_cost)
+        elif p_kind == "dieu_chinh":
+            pr["ton_kho"] = max(pr["ton_kho"] + p_quantity, 0)
+        else:
+            raise DemoError("Loai giao dich kho chua ho tro trong ban demo.")
+        return {"ok": True, "quantity": pr["ton_kho"], "canh_bao_het_hang": pr["ton_kho"] <= pr["min_stock"]}
+
+    def fn_add_room(self, p_code, p_floor, p_room_type, p_max_guests=None):
+        self._owner()
+        code = (p_code or "").strip()
+        if not code:
+            raise DemoError("Ma phong khong duoc de trong.")
+        if any(r["code"].lower() == code.lower() for r in self.s["rooms"]):
+            raise DemoError(f"Ma phong {code} da ton tai.")
+        self.s["seq"]["room"] += 1
+        rid = self.s["seq"]["room"]
+        self.s["rooms"].append({"id": rid, "code": code, "floor": int(p_floor), "room_type": p_room_type,
+                                "max_guests": int(p_max_guests or (2 if p_room_type == "doi" else 1)), "status": "trong",
+                                "needs_cleaning": False, "sort_order": rid, "is_active": True})
+        return rid
+
+    def fn_rename_room(self, p_room_id, p_new_code):
+        self._owner()
+        code = (p_new_code or "").strip()
+        r = self._room(p_room_id)
+        if not code:
+            raise DemoError("Ma phong khong duoc de trong.")
+        if any(x["id"] != r["id"] and x["code"].lower() == code.lower() for x in self.s["rooms"]):
+            raise DemoError(f"Ma phong {code} da ton tai.")
+        r["code"] = code
+
     # ------------------------------------------------------------ bảng
     def select(self, table, columns="*", eq=None, order=None, desc=False, limit=None, ilike=None):
         if table == "v_room_board":
             rows = self.room_board()
         elif table == "v_inventory":
             rows = self.inventory()
+        elif table == "rate_plans":
+            rows = [{"room_type": t, "rental_type": rt, "config": deepcopy(c), "effective_to": None}
+                    for t, plans in self.s["rates"].items() for rt, c in plans.items()]
         elif table in ("customers", "stays", "deposits", "profiles"):
             rows = deepcopy(self.s.get(table, []))
         elif table == "customer_identity":
@@ -288,6 +334,15 @@ class DemoDB:
         return rows[:limit] if limit else rows
 
     def insert(self, table, row):
+        if table == "products":
+            self._owner()
+            if not str(row.get("name", "")).strip():
+                raise DemoError("Ten san pham khong duoc de trong.")
+            self.s["seq"]["prod"] += 1
+            new = {"product_id": self.s["seq"]["prod"], "category": "khac", "selling_price": 0, "purchase_price": 0,
+                   "ton_kho": 0, "min_stock": 0, "is_active": True, **row}
+            self.s["products"].append(new)
+            return new
         if table != "customers":
             raise DemoError(f"Khong ghi duoc bang {table} trong ban demo.")
         self.s["seq"]["cust"] += 1
@@ -300,3 +355,14 @@ class DemoDB:
             raise DemoError(f"Khong ghi duoc bang {table} trong ban demo.")
         self.s["identity"] = [x for x in self.s["identity"] if x["customer_id"] != row["customer_id"]] + [row]
         return [row]
+
+    def update(self, table, row, eq):
+        if table != "products":
+            raise DemoError(f"Khong sua duoc bang {table} trong ban demo.")
+        self._owner()
+        pid = eq.get("id", eq.get("product_id"))
+        pr = next((x for x in self.s["products"] if x["product_id"] == pid), None)
+        if not pr:
+            raise DemoError("San pham khong ton tai.")
+        pr.update(row)
+        return [pr]

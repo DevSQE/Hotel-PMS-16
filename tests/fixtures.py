@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from app.demo_store import DemoDB, seed
 from app.fmt import now_vn
+from app.pricing import DEFAULT_RATES
 
 CUSTOMERS = [("Nguyễn Văn Hùng", "0905123456"), ("Trần Thị Mai", "0987654321"), ("Lê Quốc Bảo", "0912000111"),
              ("Phạm Thị Lan", "0933222444"), ("Võ Minh Tuấn", "0977888999")]
@@ -11,6 +12,12 @@ CUSTOMERS = [("Nguyễn Văn Hùng", "0905123456"), ("Trần Thị Mai", "098765
 
 def sample_state() -> dict:
     db, now = seed(), now_vn()
+    db["rates"] = deepcopy(DEFAULT_RATES)
+    for n, price, cost in (("Nước suối", 10000, 5000), ("Coca", 15000, 9000), ("Bia", 30000, 20000)):
+        db["seq"]["prod"] += 1
+        db["products"].append({"product_id": db["seq"]["prod"], "name": n, "category": "khac", "unit": "chai",
+                               "selling_price": price, "purchase_price": cost, "ton_kho": 24, "min_stock": 5,
+                               "is_active": True})
     for n, p in CUSTOMERS:
         db["seq"]["cust"] += 1
         db["customers"].append({"id": db["seq"]["cust"], "full_name": n, "phone": p, "is_blacklist": False})

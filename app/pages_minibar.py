@@ -21,6 +21,9 @@ def minibar() -> None:
     settle = st.radio("Thanh toán", ["ghi_vao_hoa_don", "tra_ngay"], horizontal=True,
                       format_func=lambda x: "Ghi vào hoá đơn phòng" if x == "ghi_vao_hoa_don" else "Khách trả ngay")
     prods = [p for p in db.select("v_inventory", order="name") if p["is_active"]]
+    if not prods:
+        st.info("Chưa có đồ uống nào. Chủ vào mục **Thiết lập → Đồ uống** để thêm sản phẩm.")
+        return
     cart = st.session_state.setdefault("cart", {})
     st.subheader("Sản phẩm")
     cols = st.columns(3)
