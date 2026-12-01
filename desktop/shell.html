@@ -1,0 +1,62 @@
+<div class="splash" id="splash"><div class="lg"><svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M8 10h.01M16 10h.01M12 10h.01"/></svg></div>
+  <div style="text-align:center"><b style="font-size:20px;letter-spacing:-.01em">Mini Hotel PMS 16</b>
+  <div style="color:#8FA3C0;font-size:13px;margin-top:4px">Đang khởi động…</div></div><div class="pbar"><i></i></div></div>
+
+<div class="login" id="login" style="display:none"><div class="lbox">
+  <div class="lside"><div>
+      <div class="row" style="gap:12px"><div class="lg" style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#4A8BDB,#2F63A3);display:flex;align-items:center;justify-content:center">
+        <svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg></div>
+        <b style="font-size:17px">Mini Hotel PMS 16</b></div>
+      <h2>Quản lý nhà nghỉ<br>gọn, rõ, đáng tin cậy</h2>
+      <p>Phòng, đặt phòng, nhận/trả phòng, đồ uống, thu chi và khai báo lưu trú — trong một ứng dụng.</p></div>
+    <div style="font-size:12px;color:#8FA3C0">Phiên bản <span id="lgVer"></span> · Bản demo, dữ liệu mẫu</div></div>
+  <div class="lform"><h3>Đăng nhập</h3><div class="muted small" style="margin-bottom:22px">Dùng tài khoản được chủ nhà nghỉ cấp</div>
+    <div class="fld"><label>Tên đăng nhập</label><input class="in" id="lgU" value="chu.nhanghi" autocomplete="username"></div>
+    <div class="fld"><label>Mật khẩu</label><input class="in" id="lgP" type="password" value="demo1234" autocomplete="current-password"></div>
+    <div class="ferr" id="lgE"></div>
+    <button class="btn block" id="lgB" onclick="doLogin()">Đăng nhập</button>
+    <div style="text-align:center;margin:16px 0 8px;font-size:12px;color:var(--tx3)">hoặc vào nhanh để xem thử</div>
+    <div class="btns"><button class="btn sec" onclick="quickLogin('owner')">Vai trò Chủ</button>
+      <button class="btn sec" onclick="quickLogin('staff')">Vai trò Nhân viên</button></div>
+    <div class="fine">Bản thật dùng Supabase Auth. Tài khoản bị khoá sau nhiều lần sai.</div></div>
+</div></div>
+
+<div class="app" id="appShell">
+  <aside class="side">
+    <div class="brand"><div class="lg"><svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M12 10h.01"/></svg></div>
+      <div class="tt"><b>Mini Hotel PMS</b><span id="hotelNm"></span></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-ft">
+      <div class="me"><div class="av2" id="meAv"></div><div class="tt"><b id="meNm"></b><span id="meRl"></span></div></div>
+      <div class="side-btns">
+        <button class="sb" id="colBtn" data-tip="Thu gọn / mở rộng" onclick="toggleSide()"><span id="colIc"></span><span>Thu gọn</span></button>
+        <button class="sb" data-tip="Đăng xuất" onclick="logout()"><span id="outIc"></span><span>Thoát</span></button>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="crumb"><div class="bc" id="bc"></div><h1 id="hdT">Tổng quan</h1></div>
+      <div class="gs"><span id="gsIc"></span>
+        <input id="gsIn" placeholder="Tìm phòng, khách, đặt phòng…  (Ctrl+K)" autocomplete="off"
+          oninput="gsRun(this.value)" onfocus="gsRun(this.value)">
+        <div class="res" id="gsRes"></div></div>
+      <div class="tr">
+        <div class="clock"><b id="clkT"></b><span id="clkD"></span></div>
+        <button class="ib" data-tip="Thông báo" onclick="toggleNotif(event)"><span id="bellIc"></span><span class="dotb" id="bellN" style="display:none"></span></button>
+        <button class="pf" data-tip="Đổi vai trò (chỉ bản demo)" id="roleBtn" onclick="swapRole()"></button>
+        <span class="ver" id="verT"></span>
+      </div>
+      <div class="dd" id="notif"></div>
+    </header>
+    <main class="content" id="app"></main>
+  </div>
+</div>
+
+<div class="ov" id="ov"></div>
+<div class="sh" id="sh"><div class="sh-h"><h3 id="shT"></h3><button class="x" id="shX" data-tip="Đóng (Esc)">✕</button></div>
+  <div class="sh-b" id="shB"></div></div>
+<div class="md" id="md"><div class="bg" onclick="closeDialog()"></div>
+  <div class="box" id="mdBox"><div class="mh"><h3 id="mdT"></h3><button class="x" onclick="closeDialog()">✕</button></div>
+    <div class="mb" id="mdB"></div><div class="mf" id="mdF"></div></div></div>
+<div class="toast" id="toast"></div>

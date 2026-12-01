@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Hotel PMS 16 — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF8F3; --card:#FFFFFF; --ink:#1B1917; --ink2:#5C564E; --ink3:#938C82;
+  --line:#E7E0D5; --line2:#F1EBE1;
+  --jade:#0E6B5A; --jade-s:#E6F2EF; --jade-d:#0A5347;
+  --s-trong:#2E9E5B; --s-thue:#C5443B; --s-dat:#D79A1E; --s-vs:#8A8179; --s-bt:#D4702A;
+  --danger:#C5443B; --danger-s:#FBEDEC; --warn:#D79A1E; --warn-s:#FDF5E4;
+  --r:14px; --sh:0 1px 2px rgba(27,25,23,.05),0 4px 14px rgba(27,25,23,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Be Vietnam Pro',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--paper); color:var(--ink); font-size:15px; line-height:1.5;
+  padding-bottom:78px; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px;color:inherit}
+
+/* ---------- header ---------- */
+.hd{position:sticky;top:0;z-index:40;background:rgba(251,248,243,.94);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd-in{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.hd-t{font-size:17px;font-weight:600;flex:1;min-width:0;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd-s{font-size:12px;color:var(--ink3);font-weight:400;margin-top:-2px}
+.role{display:flex;align-items:center;gap:6px;background:var(--card);
+      border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;
+      font-weight:500;white-space:nowrap}
+.role b{color:var(--jade)}
+
+/* ---------- layout ---------- */
+.wrap{padding:16px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      box-shadow:var(--sh)}
+.pad{padding:14px}
+.sec{margin:22px 0 10px;font-size:12px;font-weight:600;letter-spacing:.07em;
+     text-transform:uppercase;color:var(--ink3)}
+.sec:first-child{margin-top:4px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.gap{gap:10px}
+.muted{color:var(--ink3)}
+.small{font-size:13px}
+.xs{font-size:11.5px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ---------- dashboard tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      padding:13px 14px;box-shadow:var(--sh)}
+.tile .lb{font-size:11.5px;color:var(--ink3);font-weight:500;margin-bottom:5px;
+          letter-spacing:.02em}
+.tile .vl{font-size:21px;font-weight:600;letter-spacing:-.02em}
+.tile .vl.sm{font-size:17px}
+.tile .sub{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.tile.acc{background:var(--jade);border-color:var(--jade);color:#fff}
+.tile.acc .lb,.tile.acc .sub{color:rgba(255,255,255,.72)}
+.tile.bad{background:var(--danger-s);border-color:#F2D6D4}
+.tile.bad .vl{color:var(--danger)}
+
+/* ---------- status bar ---------- */
+.stat{display:flex;border-radius:10px;overflow:hidden;height:9px;margin:10px 0 8px}
+.stat i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px}
+.leg span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* ---------- room grid ---------- */
+.floor{margin-bottom:14px}
+.floor-h{font-size:12px;font-weight:600;color:var(--ink3);margin:0 0 7px 2px;
+         letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rm{position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:9px 7px 8px;text-align:left;box-shadow:var(--sh);
+    transition:transform .08s}
+.rm:active{transform:scale(.97)}
+.rm .rc{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.rm .rt{font-size:10.5px;color:var(--ink3);margin-top:1px}
+.rm .rg{font-size:10.5px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;
+        white-space:nowrap;font-weight:500}
+.rm .bar{position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0}
+.rm.sel{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade-s)}
+.flag{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;
+      background:var(--danger);color:#fff;font-size:10px;font-weight:700;
+      display:flex;align-items:center;justify-content:center;padding:0 4px;
+      border:2px solid var(--paper)}
+
+/* ---------- list rows ---------- */
+.lst{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+     overflow:hidden;box-shadow:var(--sh)}
+.li{display:flex;align-items:center;gap:11px;padding:12px 14px;
+    border-bottom:1px solid var(--line2);width:100%;text-align:left}
+.li:last-child{border-bottom:0}
+.li .tt{font-weight:500;font-size:14.5px}
+.li .ds{font-size:12.5px;color:var(--ink3);margin-top:1px}
+.li .rt{margin-left:auto;text-align:right;flex:none}
+.pim{width:46px;height:46px;border-radius:10px;flex:none;position:relative;background:var(--jade-s);
+  display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+.pim img{width:100%;height:100%;object-fit:contain;background:#fff}
+.pim b{position:absolute;right:0;bottom:0;min-width:18px;padding:0 4px;height:16px;border-radius:8px 0 0 0;
+  background:rgba(31,41,55,.78);color:#fff;font-size:10px;line-height:16px;text-align:center}
+.pim.low b{background:var(--danger)}
+.pbig{width:96px;height:96px;border-radius:14px;font-size:34px}
+.av{width:34px;height:34px;border-radius:10px;background:var(--jade-s);color:var(--jade-d);
+    display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;
+    flex:none}
+
+/* ---------- chips / badges ---------- */
+.ch{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;
+    padding:3px 9px;border-radius:999px;background:var(--line2);color:var(--ink2)}
+.ch.g{background:#E6F4EB;color:#1F7A45}
+.ch.r{background:var(--danger-s);color:var(--danger)}
+.ch.y{background:var(--warn-s);color:#9A6B10}
+.ch.b{background:var(--jade-s);color:var(--jade-d)}
+.ch.n{background:#F2F0ED;color:var(--s-vs)}
+
+/* ---------- buttons ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+     padding:13px 16px;border-radius:12px;font-weight:600;font-size:15px;
+     background:var(--jade);color:#fff;transition:opacity .1s}
+.btn:active{opacity:.85}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.dgr{background:var(--danger)}
+.btn.sm{padding:9px 13px;font-size:13.5px;width:auto;border-radius:10px}
+.btn[disabled]{opacity:.45}
+.btns{display:flex;gap:9px}
+.btns .btn{flex:1}
+
+/* ---------- forms ---------- */
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:12.5px;font-weight:500;color:var(--ink2);
+           margin-bottom:5px}
+.in{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card)}
+.in:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-s)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:72px;padding:9px 6px;border-radius:10px;
+            border:1px solid var(--line);background:var(--card);font-size:13px;
+            font-weight:500;color:var(--ink2)}
+.seg button.on{background:var(--jade);border-color:var(--jade);color:#fff}
+
+/* ---------- invoice ---------- */
+.inv{font-variant-numeric:tabular-nums}
+.inv .l{display:flex;justify-content:space-between;gap:12px;padding:8px 0;
+        border-bottom:1px dashed var(--line);font-size:13.5px}
+.inv .l .d{flex:1;min-width:0}
+.inv .l .q{font-size:11.5px;color:var(--ink3);margin-top:1px}
+.inv .l.tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:6px;
+            padding-top:11px;font-size:17px;font-weight:700}
+.inv .l.neg{color:var(--jade-d)}
+
+/* ---------- sheet ---------- */
+.ov{position:fixed;inset:0;background:rgba(27,25,23,.4);z-index:90;opacity:0;
+    pointer-events:none;transition:opacity .18s}
+.ov.on{opacity:1;pointer-events:auto}
+.sh{position:fixed;left:0;right:0;bottom:0;z-index:91;background:var(--paper);
+    border-radius:20px 20px 0 0;max-height:92vh;overflow-y:auto;
+    transform:translateY(100%);transition:transform .24s cubic-bezier(.3,.9,.3,1);
+    box-shadow:0 -8px 32px rgba(27,25,23,.16)}
+.sh.on{transform:translateY(0)}
+.sh-h{position:sticky;top:0;background:var(--paper);padding:14px 16px 10px;
+      border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px;z-index:2}
+.sh-h h3{font-size:17px;flex:1}
+.sh-b{padding:16px;max-width:760px;margin:0 auto}
+.x{width:30px;height:30px;border-radius:9px;background:var(--line2);
+   display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;
+   color:var(--ink2)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);
+      margin:7px auto 0}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(251,248,243,.96);
+     backdrop-filter:blur(12px);border-top:1px solid var(--line);
+     display:flex;padding:5px 2px calc(5px + env(safe-area-inset-bottom))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+            padding:6px 2px;color:var(--ink3);font-size:10.5px;font-weight:500;
+            position:relative}
+.nav button.on{color:var(--jade)}
+.nav .ic{font-size:19px;line-height:1}
+.nav .nb{position:absolute;top:2px;right:50%;margin-right:-20px;min-width:15px;height:15px;
+         border-radius:8px;background:var(--danger);color:#fff;font-size:9.5px;
+         font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px}
+
+/* ---------- misc ---------- */
+.note{background:var(--warn-s);border:1px solid #F2E3BE;border-radius:12px;
+      padding:11px 13px;font-size:13px;color:#7A5408}
+.note.d{background:var(--danger-s);border-color:#F2D6D4;color:#8E2E27}
+.note.i{background:var(--jade-s);border-color:#CFE5E0;color:var(--jade-d)}
+.cp{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:10px;background:var(--card);width:100%;text-align:left;margin-bottom:7px}
+.cp .k{font-size:11px;color:var(--ink3);font-weight:500}
+.cp .v{font-size:14px;font-weight:500;word-break:break-word}
+.cp .ci{margin-left:auto;font-size:11.5px;color:var(--jade);font-weight:600;flex:none}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(14px);
+       background:var(--ink);color:#fff;padding:11px 17px;border-radius:11px;font-size:13.5px;
+       font-weight:500;z-index:120;opacity:0;pointer-events:none;transition:all .2s;
+       max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.bar2{height:7px;background:var(--line2);border-radius:4px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--jade)}
+.bar2 i.w{background:var(--warn)}
+.bar2 i.d{background:var(--danger)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:500;color:var(--ink3);font-size:11.5px;
+        padding:0 8px 7px 0;text-transform:uppercase;letter-spacing:.04em}
+.tbl td{padding:8px 8px 8px 0;border-top:1px solid var(--line2);
+        font-variant-numeric:tabular-nums}
+.tbl td:last-child,.tbl th:last-child{text-align:right;padding-right:0}
+.demo{background:var(--ink);color:rgba(255,255,255,.9);font-size:11.5px;
+      padding:7px 16px;text-align:center;font-weight:500}
+.demo b{color:#F0C978}
+.ghost{text-align:center;padding:34px 16px;color:var(--ink3);font-size:13.5px}
+.stp{display:flex;gap:11px;margin-bottom:13px}
+.stp .n{width:23px;height:23px;border-radius:50%;background:var(--jade);color:#fff;
+        font-size:11.5px;font-weight:700;display:flex;align-items:center;
+        justify-content:center;flex:none;margin-top:1px}
+.stp .n.off{background:var(--line);color:var(--ink3)}
+.stp .c{flex:1}
+.stp .c b{font-size:14px;font-weight:600;display:block}
+.stp .c span{font-size:12.5px;color:var(--ink3)}
+a{color:var(--jade);text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+<div class="demo">BẢN DEMO — dữ liệu mẫu, <b>giá mẫu</b>, không kết nối database</div>
+<div class="hd"><div class="hd-in">
+  <div style="flex:1;min-width:0">
+    <div class="hd-t" id="hdT">Tổng quan</div>
+    <div class="hd-s" id="hdS"></div>
+  </div>
+  <button class="role" id="roleBtn"></button>
+</div></div>
+
+<div id="app"></div>
+
+<div class="nav" id="nav"></div>
+<div class="ov" id="ov"></div>
+<div class="sh" id="sh"><div class="grab"></div>
+  <div class="sh-h"><h3 id="shT"></h3><button class="x" id="shX">✕</button></div>
+  <div class="sh-b" id="shB"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* =====================================================================
+   DU LIEU MAU  (mo phong database thuc)
+   ===================================================================== */
+const TZ='Asia/Ho_Chi_Minh';
+const NOW=new Date();
+const H=n=>n*3600e3, M=n=>n*60e3, D=n=>n*864e5;
+
+/* ---- Bang gia mau. Sua trong Cai dat -> tinh lai ngay ---- */
+const DEFAULT_RATES={
+  don:{
+    gio:{gia_gio_dau:100000,gia_gio_tiep:30000,so_gio_toi_thieu:1,buoc_tinh_phut:30,an_han_phut:15,phu_thu_qua_gio:0},
+    dem:{gia:220000,gio_bat_dau:'22:00',gio_ket_thuc:'12:00',cho_tre_phut:30,phu_thu_tre_moi_gio:30000,quy_tac_vuot:'phu_thu_gio'},
+    ngay:{gia:280000,cho_tre_phut:30,phi_tra_tre_moi_gio:40000,chinh_sach_tra_som:'khong_hoan'},
+    dai_ngay:{gia_moi_ngay:260000,so_ngay_toi_thieu:2,gio_nhan:'14:00',gio_tra:'12:00',cho_tre_phut:30,phi_tra_tre_moi_gio:40000,bac_giam_gia:[{tu_ngay:3,giam_phan_tram:5},{tu_ngay:7,giam_phan_tram:10}]},
+    thang:{gia:2800000,ngay_den_han:5,so_thang_coc:1,phi_tre_han_moi_ngay:0,tu_dong_gia_han:false}
+  },
+  doi:{
+    gio:{gia_gio_dau:120000,gia_gio_tiep:40000,so_gio_toi_thieu:1,buoc_tinh_phut:30,an_han_phut:15,phu_thu_qua_gio:0},
+    dem:{gia:280000,gio_bat_dau:'22:00',gio_ket_thuc:'12:00',cho_tre_phut:30,phu_thu_tre_moi_gio:40000,quy_tac_vuot:'phu_thu_gio'},
+    ngay:{gia:350000,cho_tre_phut:30,phi_tra_tre_moi_gio:50000,chinh_sach_tra_som:'khong_hoan'},
+    dai_ngay:{gia_moi_ngay:320000,so_ngay_toi_thieu:2,gio_nhan:'14:00',gio_tra:'12:00',cho_tre_phut:30,phi_tra_tre_moi_gio:50000,bac_giam_gia:[{tu_ngay:3,giam_phan_tram:5},{tu_ngay:7,giam_phan_tram:10}]},
+    thang:{gia:3500000,ngay_den_han:5,so_thang_coc:1,phi_tre_han_moi_ngay:0,tu_dong_gia_han:false}
+  }
+};
+const SET={
+  hotel_name:'Nhà nghỉ Hương Giang', hotel_phone:'0912 345 678',
+  hotel_address:'128 Lê Lợi, P. Vĩnh Ninh',
+  bank_code:'VCB', bank_account_number:'1026 889 4417', bank_account_name:'NGUYEN VAN A',
+  staff_max_discount_percent:5, staff_max_discount_amount:50000,
+  deadline_vn_cutoff_time:'23:00', deadline_vn_next_morning:'08:00',
+  deadline_foreign_hours:12,
+  police_portal_url:'https://tbltkbtt.bocongan.gov.vn/',
+  police_portal_url_by:'Hệ thống (giá trị khởi tạo)',
+  police_portal_url_at:new Date(NOW-D(30)),
+  khach_them_moi_dem:80000,
+  storage_used:214_000_000, storage_quota:1_073_741_824,
+  last_backup:new Date(NOW-D(9)), cccd_clean_days:365
+};
+
+let RATES=JSON.parse(JSON.stringify(DEFAULT_RATES));
+try{const s=localStorage.getItem('mhp_rates'); if(s)RATES=JSON.parse(s);}catch(e){}
+const saveRates=()=>{try{localStorage.setItem('mhp_rates',JSON.stringify(RATES))}catch(e){}};
+
+let ROLE='owner';
+try{const r=localStorage.getItem('mhp_role'); if(r)ROLE=r;}catch(e){}
+const isOwner=()=>ROLE==='owner';
+
+const ROOMS=[];
+[1,2,3,4].forEach(f=>[1,2,3,4].forEach(i=>ROOMS.push({
+  id:f*100+i, code:'P'+(f*100+i), floor:f,
+  room_type:f<=2?'doi':'don', max_guests:f<=2?2:1,
+  status:'trong', needs_cleaning:false
+})));
+const R=c=>ROOMS.find(r=>r.code===c);
+const rtag=c=>/^P\d+$/i.test(c)?c.slice(1):String(c).slice(0,4);
+
+const CUST=[
+  {id:1,n:'Nguyễn Văn Hùng',p:'0905 112 334',cat:'viet_nam',cccd:'046201003417',dob:'1988-03-12',addr:'45 Hùng Vương, TP Huế',g:'nam',doc:true},
+  {id:2,n:'Trần Thị Mai',p:'0978 220 551',cat:'viet_nam',cccd:'046189007722',dob:'1992-07-30',addr:'12/3 Phan Chu Trinh, Đà Nẵng',g:'nu',doc:true},
+  {id:3,n:'Lê Quốc Dũng',p:'0913 876 004',cat:'viet_nam',cccd:'046195004188',dob:'1995-11-02',addr:'Tổ 4, Thủy Xuân, TP Huế',g:'nam',doc:true},
+  {id:4,n:'Phạm Thu Hà',p:'0888 445 219',cat:'viet_nam',cccd:'046199001055',dob:'1999-01-25',addr:'88 Nguyễn Huệ, Quảng Trị',g:'nu',doc:false},
+  {id:5,n:'James Carter',p:'+61 412 338 907',cat:'nuoc_ngoai',pp:'PA4471928',nat:'Úc',dob:'1985-05-14',addr:'Sydney, NSW, Australia',g:'nam',doc:false},
+  {id:6,n:'Võ Minh Tuấn',p:'0935 770 118',cat:'viet_nam',cccd:'046190002933',dob:'1990-09-08',addr:'Tổ 9, An Cựu, TP Huế',g:'nam',doc:true},
+  {id:7,n:'Đặng Thị Lan',p:'0962 334 887',cat:'viet_nam',cccd:'046193008401',dob:'1993-04-19',addr:'301 Điện Biên Phủ, TP Huế',g:'nu',doc:true},
+  {id:8,n:'Khách lẻ',p:'',cat:'viet_nam',sys:true,doc:false},
+  {id:9,n:'Hoàng Văn Nam',p:'0914 667 203',cat:'viet_nam',cccd:'046187003315',dob:'1987-06-21',addr:'17 Bạch Đằng, TP Huế',g:'nam',doc:true},
+  {id:10,n:'Bùi Thị Hạnh',p:'0944 150 872',cat:'viet_nam',cccd:'046196006712',dob:'1996-12-03',addr:'60 Lý Thường Kiệt, Quảng Trị',g:'nu',doc:true}
+];
+const C=id=>CUST.find(c=>c.id===id);
+
+let SEQ={stay:100,inv:4210,so:880,decl:300,bk:7700};
+
+/* ---- Lan o dang mo ---- */
+const STAYS=[
+  {id:++SEQ.stay,room:'P101',cust:1,rt:'dem',in:new Date(NOW-H(5)),exp:new Date(new Date(NOW).setHours(12,0,0,0)+D(NOW.getHours()>=12?1:0)),guests:2,occ:[1,2]},
+  {id:++SEQ.stay,room:'P203',cust:3,rt:'gio',in:new Date(NOW-M(95)),exp:new Date(NOW+M(25)),guests:2,occ:[3]},
+  {id:++SEQ.stay,room:'P302',cust:5,rt:'ngay',in:new Date(NOW-H(26)),exp:new Date(NOW+H(10)),guests:1,occ:[5]},
+  {id:++SEQ.stay,room:'P401',cust:6,rt:'dai_ngay',in:new Date(NOW-D(4)),exp:new Date(NOW+D(2)),guests:1,occ:[6]}
+];
+STAYS.forEach(s=>{const r=R(s.room); r.status='dang_thue'; r.stay=s.id;});
+/* lich su cu da tra phong (dung de thu chuc nang don anh CCCD) */
+STAYS.push({id:++SEQ.stay,room:'P201',cust:9,rt:'ngay',in:new Date(NOW-D(540)),exp:new Date(NOW-D(538)),out:new Date(NOW-D(538)),guests:1,occ:[9]},
+           {id:++SEQ.stay,room:'P202',cust:10,rt:'dem',in:new Date(NOW-D(200)),exp:new Date(NOW-D(199)),out:new Date(NOW-D(199)),guests:1,occ:[10]});
+R('P102').status='da_dat'; R('P204').status='dang_ve_sinh'; R('P204').needs_cleaning=true;
+R('P303').status='bao_tri'; R('P303').note='Hỏng điều hoà, chờ thợ';
+R('P104').status='da_dat';
+const S=id=>STAYS.find(s=>s.id===id);
+const stayOf=code=>STAYS.find(s=>s.room===code&&!s.out);
+
+/* ---- Khai bao luu tru ---- */
+const DECL=[];
+function deadlineOf(arr,cat){
+  const d=new Date(arr);
+  if(cat==='nuoc_ngoai') return new Date(+arr+H(SET.deadline_foreign_hours));
+  const [ch,cm]=SET.deadline_vn_cutoff_time.split(':').map(Number);
+  const [mh,mm]=SET.deadline_vn_next_morning.split(':').map(Number);
+  const cut=new Date(d); cut.setHours(ch,cm,0,0);
+  if(d<cut) return cut;
+  const nx=new Date(d); nx.setDate(nx.getDate()+1); nx.setHours(mh,mm,0,0); return nx;
+}
+STAYS.forEach(s=>s.occ.forEach((cid,i)=>{
+  const c=C(cid);
+  DECL.push({id:++SEQ.decl,stay:s.id,cust:cid,room:s.room,
+    cat:c.cat, type:c.cat==='viet_nam'?'luu_tru':'tam_tru',
+    status:'chua_khai', deadline:deadlineOf(s.in,c.cat), ref:'', note:''});
+}));
+DECL[0].status='da_xac_nhan'; DECL[0].ref='LT-2026-884017'; DECL[0].submitted=new Date(NOW-H(4));
+DECL[3].status='cho_xac_nhan'; DECL[3].submitted=new Date(NOW-H(20));
+DECL.filter(d=>S(d.stay)&&S(d.stay).out).forEach(d=>{d.status='da_xac_nhan';d.ref='LT-CU-'+d.id;d.submitted=new Date(S(d.stay).in);});
+
+/* ---- Do uong ---- */
+const UN_LB={chai:'chai',lon:'lon',hop:'hộp',goi:'gói',ly:'ly',cai:'cái'};
+const CAT_LB={nuoc_suoi:'Nước suối',nuoc_ngot:'Nước ngọt',tang_luc:'Tăng lực',bia:'Bia',
+  tra:'Trà',ca_phe:'Cà phê',mi_snack:'Mì & snack',khac:'Khác'};
+const CAT_IC={nuoc_suoi:'💧',nuoc_ngot:'🥤',tang_luc:'⚡',bia:'🍺',tra:'🍵',
+  ca_phe:'☕',mi_snack:'🍜',khac:'📦'};
+const un=u=>UN_LB[u]||u;
+const PROD=[
+  {id:1,n:'Nước suối 500ml',cat:'nuoc_suoi',u:'chai',buy:3500,sell:10000,stock:42,min:24,act:true},
+  {id:2,n:'Nước suối 1.5L',cat:'nuoc_suoi',u:'chai',buy:7000,sell:15000,stock:18,min:12,act:true},
+  {id:3,n:'Coca Cola 330ml',cat:'nuoc_ngot',u:'lon',buy:7500,sell:15000,stock:9,min:12,act:true},
+  {id:4,n:'Pepsi 330ml',cat:'nuoc_ngot',u:'lon',buy:7200,sell:15000,stock:24,min:12,act:true},
+  {id:5,n:'Red Bull',cat:'tang_luc',u:'lon',buy:10000,sell:20000,stock:6,min:12,act:true},
+  {id:6,n:'Trà xanh không độ',cat:'tra',u:'chai',buy:6500,sell:12000,stock:30,min:12,act:true},
+  {id:7,n:'Cà phê sữa lon',cat:'ca_phe',u:'lon',buy:8000,sell:15000,stock:15,min:12,act:true},
+  {id:8,n:'Mì ly',cat:'mi_snack',u:'hộp',buy:6000,sell:15000,stock:11,min:10,act:true},
+  {id:9,n:'Bia Huda',cat:'bia',u:'lon',buy:11000,sell:0,stock:0,min:12,act:false}
+];
+const P=id=>PROD.find(p=>p.id===id);
+/* don do uong da xac nhan, chua ghi vao hoa don */
+const ORD=[
+  {id:++SEQ.so,room:'P101',stay:STAYS[0].id,status:'da_xac_nhan',settle:'ghi_vao_hoa_don',
+   items:[{p:1,q:2,up:10000,uc:3500},{p:3,q:2,up:15000,uc:7500}]},
+  {id:++SEQ.so,room:'P401',stay:STAYS[3].id,status:'da_xac_nhan',settle:'ghi_vao_hoa_don',
+   items:[{p:6,q:3,up:12000,uc:6500},{p:8,q:1,up:15000,uc:6000}]}
+];
+// Dung gia DA DONG BANG tren dong don (giong service_order_items.unit_price trong SQL),
+// khong dung gia hien tai cua san pham -> sua gia khong lam doi don cu.
+const itemPrice=i=>i.up!==undefined?i.up:(P(i.p)?P(i.p).sell:0);
+const itemCost =i=>i.uc!==undefined?i.uc:(P(i.p)?P(i.p).buy :0);
+const ordTotal=o=>o.items.reduce((t,i)=>t+itemPrice(i)*i.q,0);
+
+/* ---- Hop dong thue thang ---- */
+const CONTR=[
+  {id:1,code:'HDT-2026-001',room:'P304',cust:7,start:new Date(NOW-D(220)),end:new Date(NOW+D(18)),
+   rent:2800000,dep:2800000,due:5,e_rate:3500,w_rate:15000,w_mode:'khoi',other:150000,
+   e_old:1420,w_old:88,status:'sap_het_han'},
+  {id:2,code:'HDT-2026-002',room:'P402',cust:4,start:new Date(NOW-D(95)),end:new Date(NOW+D(270)),
+   rent:2800000,dep:2800000,due:5,e_rate:3500,w_rate:15000,w_mode:'khoi',other:150000,
+   e_old:980,w_old:54,status:'hieu_luc'}
+];
+CONTR.forEach(c=>{const r=R(c.room); r.status='dang_thue'; r.contract=c.id;});
+
+/* ---- Hoa don & thu chi (lich su, de co bao cao) ---- */
+const INV=[], PAY=[], EXP=[];
+(function seed(){
+  const rnd=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+  for(let d=29;d>=0;d--){
+    const day=new Date(NOW-D(d));
+    const n=rnd(2,6);
+    for(let k=0;k<n;k++){
+      const rt=['gio','dem','ngay'][rnd(0,2)];
+      const tp=Math.random()<.55?'doi':'don';
+      const base=rt==='gio'?RATES[tp].gio.gia_gio_dau+RATES[tp].gio.gia_gio_tiep*rnd(0,3)
+                :rt==='dem'?RATES[tp].dem.gia:RATES[tp].ngay.gia*rnd(1,2);
+      const drink=Math.random()<.4?rnd(1,4)*15000:0;
+      const sub=base+drink, disc=Math.random()<.12?10000*rnd(1,3):0;
+      const iv={id:++SEQ.inv,day:new Date(day),sub,disc,drink,rt,tp,
+                total:sub-disc,paid:0};
+      iv.paid=Math.random()<.9?iv.total:Math.floor(iv.total*.5/1000)*1000;
+      INV.push(iv); PAY.push({inv:iv.id,amt:iv.paid,day:new Date(day)});
+    }
+    if(d%3===0) EXP.push({day:new Date(day),cat:['dien','nuoc','vat_tu','ve_sinh','giat_ui','nhap_do_uong'][rnd(0,5)],
+      desc:'Chi phí vận hành',amt:rnd(8,45)*10000});
+  }
+  EXP.push({day:new Date(NOW),cat:'luong',desc:'Tạm ứng lương lễ tân',amt:1500000});
+})();
+const DEPOS=[{cust:1,amt:200000,status:'dang_giu',booking:null},
+             {cust:7,amt:2800000,status:'dang_giu',contract:1}];
+
+/* =====================================================================
+   TIEN ICH
+   ===================================================================== */
+const vnd=n=>(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('vi-VN')+' đ';
+const vnd0=n=>Math.abs(Math.round(n)).toLocaleString('vi-VN');
+const p2=n=>String(n).padStart(2,'0');
+const dt=d=>`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`;
+const hm=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const dtm=d=>`${hm(d)} ${p2(d.getDate())}/${p2(d.getMonth()+1)}`;
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const sameDay=(a,b)=>ymd(a)===ymd(b);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const initials=n=>n.split(' ').filter(Boolean).slice(-2).map(w=>w[0]).join('').toUpperCase();
+const mask=s=>!s?'—':s.length<=6?s:s.slice(0,4)+'•'.repeat(Math.max(0,s.length-8))+s.slice(-4);
+function rel(d){
+  const ms=d-NOW, a=Math.abs(ms), mn=Math.round(a/60e3);
+  const t=mn<60?mn+' phút':mn<1440?Math.round(mn/60)+' giờ':Math.round(mn/1440)+' ngày';
+  return ms>=0?'còn '+t:'quá '+t;
+}
+const RT_LB={gio:'Theo giờ',dem:'Qua đêm',ngay:'Theo ngày',dai_ngay:'Dài ngày',thang:'Theo tháng'};
+const ST_LB={trong:'Trống',dang_thue:'Đang thuê',da_dat:'Đã đặt',dang_ve_sinh:'Đang vệ sinh',bao_tri:'Bảo trì'};
+const ST_CL={trong:'var(--s-trong)',dang_thue:'var(--s-thue)',da_dat:'var(--s-dat)',dang_ve_sinh:'var(--s-vs)',bao_tri:'var(--s-bt)'};
+
+/* ---- Nhat ky thao tac (mo phong bang audit_log) ---- */
+const AUDIT=[];
+const audit=(action,detail)=>AUDIT.unshift(
+  {at:new Date(),who:isOwner()?'Chủ nhà nghỉ':'Nhân viên',action,detail});
+
+/* ---- Kiem tra URL cong Cong an: bat buoc HTTPS va la dia chi web hop le ---- */
+function checkPortal(u){
+  const v=(u||'').trim();
+  if(!v) return {ok:false,msg:'Chưa cấu hình địa chỉ cổng khai báo.'};
+  let url;
+  try{ url=new URL(v); }catch(e){ return {ok:false,msg:'Địa chỉ không hợp lệ.'}; }
+  if(url.protocol!=='https:') return {ok:false,msg:'Địa chỉ phải dùng HTTPS.'};
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(url.hostname))
+    return {ok:false,msg:'Tên miền không hợp lệ.'};
+  return {ok:true,url:url.href};
+}
+const portalOk=()=>checkPortal(SET.police_portal_url);
+
+/* Nut mo cong — luon dung dia chi dang luu. Sai thi khoa nut lai. */
+function portalBtn(label,extra){
+  const c=portalOk();
+  return c.ok
+    ? `<a class="btn sec" href="${c.url}" target="_blank" rel="noopener"
+         style="${extra||''}">${label} ↗</a>`
+    : `<div class="note d" style="${extra||''}">
+         <b>Không mở được cổng khai báo.</b> ${esc(c.msg)}
+         ${isOwner()?' Vào Cài đặt → Khai báo lưu trú để sửa.'
+                    :' Hãy báo chủ nhà nghỉ cập nhật trong Cài đặt.'}
+         <button class="btn sm sec" disabled style="margin-top:9px">${label}</button></div>`;
+}
+
+let toastT;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2100);}
+async function copy(txt,label){
+  try{await navigator.clipboard.writeText(txt);toast((label||'Đã copy')+' ✓');}
+  catch(e){toast('Không copy được — hãy chọn và copy tay');}
+}
+
+/* =====================================================================
+   PRICING ENGINE  — mo phong dung logic fn_calc_price() trong SQL
+   ===================================================================== */
+function toTime(s){const [h,m]=s.split(':').map(Number);return {h,m};}
+function atTime(date,s){const t=toTime(s);const d=new Date(date);d.setHours(t.h,t.m,0,0);return d;}
+
+function calcPrice(roomCode,rt,tIn,tOut,guests,expOut){
+  const room=R(roomCode); if(!room) return {ok:false,msg:'Phòng không tồn tại'};
+  if(!(tOut>tIn)) return {ok:false,msg:'Giờ trả phải sau giờ nhận'};
+  const cfg=RATES[room.room_type][rt];
+  const items=[]; let sub=0, units=1, dur={};
+  const push=(kind,d,q,u,up,amt)=>{items.push({kind,d,q,u,up,amt});sub+=amt;};
+
+  if(rt==='gio'){
+    if(!cfg.gia_gio_dau) return {ok:false,msg:'Chưa cấu hình giá giờ đầu'};
+    const mins=(tOut-tIn)/60e3;
+    const step=[15,30,60].includes(cfg.buoc_tinh_phut)?cfg.buoc_tinh_phut:60;
+    const billable=Math.max(mins-cfg.an_han_phut,0);
+    let hours=Math.ceil(billable/step)*step/60;
+    hours=Math.max(hours,cfg.so_gio_toi_thieu);
+    push('tien_phong','Giờ đầu',1,'giờ',cfg.gia_gio_dau,cfg.gia_gio_dau);
+    if(hours>1){
+      const ex=hours-1, amt=Math.round(ex*cfg.gia_gio_tiep);
+      push('tien_phong',`Giờ tiếp theo (${ex} giờ)`,ex,'giờ',cfg.gia_gio_tiep,amt);
+    }
+    if(expOut&&cfg.phu_thu_qua_gio>0&&tOut>+expOut+M(cfg.an_han_phut))
+      push('qua_gio','Phụ thu quá giờ dự kiến',1,'lần',cfg.phu_thu_qua_gio,cfg.phu_thu_qua_gio);
+    dur={label:`${Math.round(mins)} phút · tính ${hours} giờ`};
+
+  }else if(rt==='dem'){
+    if(!cfg.gia) return {ok:false,msg:'Chưa cấu hình giá qua đêm'};
+    const st=toTime(cfg.gio_bat_dau);
+    const inT=tIn.getHours()*60+tIn.getMinutes();
+    let nightStart=new Date(tIn); nightStart.setHours(0,0,0,0);
+    if(inT < st.h*60+st.m) nightStart.setDate(nightStart.getDate()-1);
+    const dayDiff=Math.round((new Date(tOut).setHours(0,0,0,0)-(+nightStart))/864e5);
+    units=Math.max(1,dayDiff);
+    let std=atTime(new Date(+nightStart+D(units)),cfg.gio_ket_thuc);
+    let over=(tOut-std)/60e3;
+    if(over>cfg.cho_tre_phut&&cfg.quy_tac_vuot==='chuyen_sang_ngay'){
+      units+=Math.ceil((over-cfg.cho_tre_phut)/1440);
+      std=atTime(new Date(+nightStart+D(units)),cfg.gio_ket_thuc); over=0;
+    }
+    push('tien_phong',`Qua đêm (${units} đêm, ${cfg.gio_bat_dau}–${cfg.gio_ket_thuc})`,units,'đêm',cfg.gia,cfg.gia*units);
+    if(over>cfg.cho_tre_phut&&cfg.phu_thu_tre_moi_gio>0){
+      const h=Math.ceil((over-cfg.cho_tre_phut)/60);
+      push('qua_gio',`Trả phòng trễ ${h} giờ`,h,'giờ',cfg.phu_thu_tre_moi_gio,h*cfg.phu_thu_tre_moi_gio);
+    }
+    dur={label:`${units} đêm`+(over>cfg.cho_tre_phut?` · trễ ${Math.round(over)} phút`:'')};
+
+  }else if(rt==='ngay'||rt==='dai_ngay'){
+    const base=rt==='ngay'?cfg.gia:cfg.gia_moi_ngay;
+    if(!base) return {ok:false,msg:'Chưa cấu hình giá theo '+(rt==='ngay'?'ngày':'dài ngày')};
+    // 'Theo ngay': gio bat dau = gio nhan thuc te (tIn); gio ket thuc = nhan vien nhap khi nhan phong (expOut).
+    const day0=d=>new Date(d).setHours(0,0,0,0);
+    let endT=null, out=new Date(tOut), over=0;
+    if(rt==='ngay'){
+      endT=expOut?new Date(expOut):new Date(tOut);
+      out=(cfg.chinh_sach_tra_som==='khong_hoan'&&expOut)?endT:new Date(Math.min(+tOut,+endT));  // tra som: khong hoan -> tinh du so ngay da dat
+      units=Math.max(1,Math.round((day0(out)-day0(tIn))/864e5));
+      over=expOut?(tOut-endT)/60e3:0;
+    }else{
+      units=Math.max(1,Math.round((day0(out)-day0(tIn))/864e5));
+      const std=atTime(new Date(day0(tIn)+D(units)),cfg.gio_tra);
+      over=(out-std)/60e3;
+    }
+    if(over<=cfg.cho_tre_phut) over=0;
+    let pct=0;
+    if(rt==='dai_ngay'){
+      units=Math.max(units,cfg.so_ngay_toi_thieu);
+      (cfg.bac_giam_gia||[]).forEach(t=>{if(units>=t.tu_ngay)pct=Math.max(pct,t.giam_phan_tram)});
+      pct=Math.min(Math.max(pct,0),100);
+    }
+    const up=Math.round(base*(100-pct)/100);
+    const rg=rt==='ngay'?`${hm(tIn)}–${hm(endT)}`:`${cfg.gio_nhan}–${cfg.gio_tra}`;
+    push('tien_phong',pct>0?`Thuê ${units} ngày (đã giảm ${pct}%, ${rg})`
+                           :`Thuê ${units} ngày (${rg})`,
+         units,'ngày',up,up*units);
+    if(over>0&&cfg.phi_tra_tre_moi_gio>0){
+      const h=Math.ceil(over/60);
+      push('qua_gio',`Trả phòng trễ ${h} giờ`,h,'giờ',cfg.phi_tra_tre_moi_gio,h*cfg.phi_tra_tre_moi_gio);
+    }
+    dur={label:`${units} ngày`+(pct?` · giảm ${pct}%`:'')};
+
+  }else if(rt==='thang'){
+    if(!cfg.gia) return {ok:false,msg:'Chưa cấu hình giá thuê tháng'};
+    push('tien_phong','Tiền thuê tháng',1,'tháng',cfg.gia,cfg.gia);
+    dur={label:'1 tháng'};
+  }
+
+  const extra=Math.max((guests||1)-room.max_guests,0);
+  if(extra>0&&SET.khach_them_moi_dem>0){
+    const mult=(rt==='dem'||rt==='ngay'||rt==='dai_ngay')?units:1;
+    const amt=extra*SET.khach_them_moi_dem*mult;
+    push('khach_them',`Phụ thu ${extra} khách vượt (tối đa ${room.max_guests}/phòng)`,
+         extra*mult,'khách',SET.khach_them_moi_dem,amt);
+  }
+  return {ok:true,items,sub,dur,units};
+}
+/* =====================================================================
+   TONG HOP SO LIEU
+   ===================================================================== */
+const revOn=d=>INV.filter(i=>sameDay(i.day,d)).reduce((t,i)=>t+i.sub-i.disc,0);
+const colOn=d=>PAY.filter(p=>sameDay(p.day,d)).reduce((t,p)=>t+p.amt,0);
+const expOn=d=>EXP.filter(e=>sameDay(e.day,d)).reduce((t,e)=>t+e.amt,0);
+const sameMonth=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth();
+const revMonth=()=>INV.filter(i=>sameMonth(i.day,NOW)).reduce((t,i)=>t+i.sub-i.disc,0);
+const colMonth=()=>PAY.filter(p=>sameMonth(p.day,NOW)).reduce((t,p)=>t+p.amt,0);
+const expMonth=()=>EXP.filter(e=>sameMonth(e.day,NOW)).reduce((t,e)=>t+e.amt,0);
+const debtTotal=()=>INV.reduce((t,i)=>t+(i.total-i.paid),0);
+const deposHeld=()=>DEPOS.filter(d=>d.status==='dang_giu').reduce((t,d)=>t+d.amt,0);
+const declOpen=()=>DECL.filter(d=>STAYS.some(s=>s.id===d.stay&&!s.out));
+const declPending=()=>declOpen().filter(d=>d.status==='chua_khai');
+const declOver=()=>declPending().filter(d=>d.deadline<NOW);
+const lowStock=()=>PROD.filter(p=>p.act&&p.stock<=p.min);
+const roomCount=st=>ROOMS.filter(r=>r.status===st).length;
+
+/* =====================================================================
+   DIEU HUONG
+   ===================================================================== */
+const TABS=[
+  {k:'tong-quan',ic:'◉',lb:'Tổng quan'},
+  {k:'phong',ic:'▦',lb:'Phòng'},
+  {k:'luu-tru',ic:'✦',lb:'Lưu trú'},
+  {k:'thu-chi',ic:'₫',lb:'Thu chi'},
+  {k:'them',ic:'⋯',lb:'Thêm'}
+];
+const MORE=[
+  {k:'dat-phong',ic:'🗓',lb:'Đặt phòng',ds:'Lịch và danh sách đặt trước'},
+  {k:'khach-hang',ic:'👤',lb:'Khách hàng',ds:'Tìm khách, CCCD, lịch sử ở'},
+  {k:'thue-thang',ic:'📄',lb:'Khách thuê tháng',ds:'Hợp đồng, điện nước, chốt kỳ'},
+  {k:'mini-bar',ic:'🥤',lb:'Nước uống / Mini-bar',ds:'Bán hàng và tồn kho'},
+  {k:'bao-cao',ic:'📈',lb:'Báo cáo',ds:'Doanh thu, lãi/lỗ, công suất',owner:true},
+  {k:'cai-dat',ic:'⚙',lb:'Cài đặt',ds:'Bảng giá, mẫu tin, backup',owner:true}
+];
+let VIEW='tong-quan';
+const TITLES={'tong-quan':'Tổng quan','phong':'Quản lý phòng','luu-tru':'Khai báo lưu trú',
+ 'thu-chi':'Thu chi','dat-phong':'Đặt phòng','khach-hang':'Khách hàng',
+ 'thue-thang':'Khách thuê tháng','mini-bar':'Nước uống / Mini-bar','bao-cao':'Báo cáo','cai-dat':'Cài đặt'};
+
+function go(k){
+  if(k==='them'){openMore();return;}
+  const m=MORE.find(x=>x.k===k);
+  if(m&&m.owner&&!isOwner()){toast('Chỉ chủ nhà nghỉ xem được mục này');return;}
+  VIEW=k; closeSheet(); window.scrollTo(0,0); render();
+}
+function renderNav(){
+  document.getElementById('nav').innerHTML=TABS.map(t=>{
+    const on=t.k===VIEW||(t.k==='them'&&!TABS.some(x=>x.k===VIEW));
+    const n=t.k==='luu-tru'?declPending().length:0;
+    return `<button onclick="go('${t.k}')" class="${on?'on':''}">
+      <span class="ic">${t.ic}</span>${t.lb}
+      ${n?`<span class="nb">${n}</span>`:''}</button>`;
+  }).join('');
+}
+function openMore(){
+  sheet('Mục khác',`<div class="lst">${MORE.map(m=>{
+    const lock=m.owner&&!isOwner();
+    return `<button class="li" onclick="${lock?`toast('Chỉ chủ nhà nghỉ xem được mục này')`:`go('${m.k}')`}">
+      <span class="av">${m.ic}</span>
+      <span style="flex:1"><span class="tt">${m.lb}</span><span class="ds">${m.ds}</span></span>
+      ${lock?'<span class="ch n">chỉ chủ</span>':'<span class="muted">›</span>'}</button>`;
+  }).join('')}</div>`);
+}
+
+/* ---------- sheet ---------- */
+function sheet(title,html){
+  document.getElementById('shT').textContent=title;
+  document.getElementById('shB').innerHTML=html;
+  document.getElementById('sh').classList.add('on');
+  document.getElementById('ov').classList.add('on');
+  document.getElementById('sh').scrollTop=0;
+}
+function closeSheet(){
+  document.getElementById('sh').classList.remove('on');
+  document.getElementById('ov').classList.remove('on');
+}
+document.getElementById('shX').onclick=closeSheet;
+document.getElementById('ov').onclick=closeSheet;
+
+document.getElementById('roleBtn').onclick=()=>{
+  ROLE=isOwner()?'staff':'owner';
+  try{localStorage.setItem('mhp_role',ROLE)}catch(e){}
+  if(!isOwner()&&['bao-cao','cai-dat'].includes(VIEW))VIEW='tong-quan';
+  toast(isOwner()?'Đang xem với quyền CHỦ':'Đang xem với quyền NHÂN VIÊN');
+  render();
+};
+
+/* =====================================================================
+   VIEW: TONG QUAN
+   ===================================================================== */
+function upcoming7(){return BOOK.filter(b=>BK_ACTIVE.includes(b.status)&&b.in<=new Date(+NOW+D(7)));}
+function vDashboard(){
+  const net=colOn(NOW)-expOn(NOW);
+  const dp=declPending().length, dov=declOver().length;
+  const seg=['trong','dang_thue','da_dat','dang_ve_sinh','bao_tri']
+    .map(s=>({s,n:roomCount(s)})).filter(x=>x.n);
+  const ci=STAYS.filter(s=>sameDay(s.in,NOW)).length;
+  const co=INV.filter(i=>sameDay(i.day,NOW)).length;
+
+  let h=`<div class="wrap">`;
+
+  if(dov) h+=`<div class="note d" style="margin-bottom:14px">
+    <b>${dov} khách quá hạn khai báo lưu trú.</b> Mức phạt 2–12 triệu đồng tuỳ số người.
+    <button class="btn sm" style="margin-top:9px;background:var(--danger);color:#fff"
+      onclick="go('luu-tru')">Xử lý ngay</button></div>`;
+  else if(dp) h+=`<div class="note" style="margin-bottom:14px">
+    <b>${dp} khách chưa khai báo lưu trú.</b> Hạn gần nhất ${
+      rel(declPending().sort((a,b)=>a.deadline-b.deadline)[0].deadline)}.
+    <button class="btn sm sec" style="margin-top:9px" onclick="go('luu-tru')">Xem danh sách</button></div>`;
+
+  h+=`<div class="card pad">
+    <div class="row sp"><h4>Tình trạng ${ROOMS.length} phòng</h4>
+      <button class="xs" style="color:var(--jade);font-weight:600" onclick="go('phong')">Sơ đồ ›</button></div>
+    <div class="stat">${seg.map(x=>
+      `<i style="flex:${x.n};background:${ST_CL[x.s]}"></i>`).join('')}</div>
+    <div class="leg">${seg.map(x=>
+      `<span><i class="dot" style="background:${ST_CL[x.s]}"></i>${ST_LB[x.s]} ${x.n}</span>`).join('')}</div>
+  </div>`;
+
+  h+=`<div class="sec">Vận hành hôm nay</div>
+  <div class="tiles">
+    <div class="tile"><div class="lb">Nhận phòng</div><div class="vl num">${ci}</div></div>
+    <div class="tile"><div class="lb">Trả phòng</div><div class="vl num">${co}</div></div>
+    <div class="tile"><div class="lb">Đặt trước 7 ngày</div><div class="vl num">${upcoming7().length}</div>
+      <div class="sub">${esc(upcoming7().map(b=>b.room).join(', ')||'—')}</div></div>
+    <div class="tile ${dp?'bad':''}"><div class="lb">Chưa khai lưu trú</div>
+      <div class="vl num">${dp}</div>${dov?`<div class="sub" style="color:var(--danger)">${dov} quá hạn</div>`:''}</div>
+  </div>`;
+
+  if(isOwner()){
+    h+=`<div class="sec">Tài chính hôm nay</div>
+    <div class="tiles">
+      <div class="tile acc"><div class="lb">Doanh thu ghi nhận</div>
+        <div class="vl sm num">${vnd(revOn(NOW))}</div></div>
+      <div class="tile"><div class="lb">Thực thu</div>
+        <div class="vl sm num">${vnd(colOn(NOW))}</div></div>
+      <div class="tile"><div class="lb">Chi phí</div>
+        <div class="vl sm num">${vnd(expOn(NOW))}</div></div>
+      <div class="tile"><div class="lb">Dòng tiền ròng</div>
+        <div class="vl sm num" style="color:${net>=0?'var(--jade)':'var(--danger)'}">${vnd(net)}</div></div>
+    </div>
+
+    <div class="sec">Tháng ${p2(NOW.getMonth()+1)}/${NOW.getFullYear()}</div>
+    <div class="card pad inv">
+      <div class="l"><span class="d">Doanh thu ghi nhận</span><b>${vnd(revMonth())}</b></div>
+      <div class="l"><span class="d">Thực thu</span><b>${vnd(colMonth())}</b></div>
+      <div class="l"><span class="d">Chi phí</span><b>${vnd(expMonth())}</b></div>
+      <div class="l tot"><span class="d">Kết quả hoạt động</span>
+        <span style="color:${revMonth()-expMonth()>=0?'var(--jade)':'var(--danger)'}">
+          ${vnd(revMonth()-expMonth())}</span></div>
+    </div>
+
+    <div class="tiles" style="margin-top:10px">
+      <div class="tile"><div class="lb">Công nợ phải thu</div>
+        <div class="vl sm num">${vnd(debtTotal())}</div>
+        <div class="sub">${INV.filter(i=>i.total>i.paid).length} hoá đơn</div></div>
+      <div class="tile"><div class="lb">Cọc đang giữ</div>
+        <div class="vl sm num">${vnd(deposHeld())}</div>
+        <div class="sub">nợ phải trả, không phải doanh thu</div></div>
+    </div>`;
+  }else{
+    h+=`<div class="note i" style="margin-top:16px">Bạn đang xem với quyền <b>nhân viên</b>.
+      KPI tài chính và báo cáo lãi/lỗ chỉ hiện với chủ nhà nghỉ.
+      Bấm nút vai trò ở góc trên để đổi và xem khác biệt.</div>`;
+  }
+
+  if(lowStock().length) h+=`<div class="sec">Tồn kho thấp</div>
+    <div class="lst">${lowStock().map(p=>`<div class="li">
+      <span class="av">🥤</span><span style="flex:1"><span class="tt">${p.n}</span>
+      <span class="ds">tối thiểu ${p.min} ${p.u}</span></span>
+      <span class="ch r">còn ${p.stock}</span></div>`).join('')}</div>`;
+
+  if(isOwner()){
+    const days=Math.round((NOW-SET.last_backup)/864e5);
+    h+=`<div class="sec">Sao lưu</div>
+    <div class="note ${days>7?'d':''}">
+      Lần xuất gần nhất: <b>${dt(SET.last_backup)}</b> (${days} ngày trước).
+      Supabase bản miễn phí <b>không có backup tự động</b> — bạn phải tự xuất và lưu ra chỗ khác.
+      <button class="btn sm sec" style="margin-top:9px" onclick="doBackup()">Xuất backup</button></div>`;
+  }
+  return h+`</div>`;
+}
+
+/* =====================================================================
+   VIEW: QUAN LY PHONG
+   ===================================================================== */
+function vRooms(){
+  let h=`<div class="wrap">
+    <div class="leg card pad" style="margin-bottom:14px">${
+      ['trong','dang_thue','da_dat','dang_ve_sinh','bao_tri'].map(s=>
+      `<span><i class="dot" style="background:${ST_CL[s]}"></i>${ST_LB[s]}</span>`).join('')}</div>`;
+  [...new Set(ROOMS.map(r=>r.floor))].sort((a,b)=>a-b).forEach(f=>{
+    const ts=[...new Set(ROOMS.filter(r=>r.floor===f).map(r=>r.room_type))];
+    h+=`<div class="floor"><div class="floor-h">TẦNG ${f} · ${ts.length>1?'phòng đơn & đôi':ts[0]==='doi'?'phòng đôi':'phòng đơn'}</div>
+      <div class="grid">`;
+    ROOMS.filter(r=>r.floor===f).forEach(r=>{
+      const s=stayOf(r.code), c=s?C(s.cust):null;
+      const nd=s?DECL.filter(d=>d.stay===s.id&&d.status==='chua_khai').length:0;
+      h+=`<button class="rm" onclick="openRoom('${r.code}')">
+        <i class="bar" style="background:${ST_CL[r.status]}"></i>
+        ${nd?`<span class="flag">${nd}</span>`:''}
+        <div class="rc">${r.code}</div>
+        <div class="rt">${r.room_type==='doi'?'Đôi':'Đơn'}</div>
+        <div class="rg" style="color:${s?'var(--ink2)':'var(--ink3)'}">
+          ${c?esc(c.n.split(' ').slice(-2).join(' ')):(r.contract?'Thuê tháng':ST_LB[r.status])}</div>
+      </button>`;
+    });
+    h+=`</div></div>`;
+  });
+  if(isOwner()) h+=`<button class="btn sec" style="margin-top:6px" onclick="openAddRoom()">+ Thêm phòng mới</button>`;
+  return h+`</div>`;
+}
+
+/* ---------- doi ten phong / them phong moi (chi chu) ---------- */
+let RF={};
+const roomNameErr=(v,except)=>{
+  v=v.trim();
+  if(!v) return 'Nhập tên phòng';
+  if(v.length>12) return 'Tên tối đa 12 ký tự';
+  if(ROOMS.some(r=>r.code.toLowerCase()===v.toLowerCase()&&r.code!==except)) return 'Đã có phòng tên này';
+  return '';
+};
+function openRename(code){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ đổi được tên phòng');
+  RF={old:code,name:code}; drawRename();
+}
+function drawRename(){
+  const e=roomNameErr(RF.name,RF.old), same=RF.name.trim()===RF.old;
+  sheet('Đổi tên phòng '+RF.old,`
+    <div class="fld"><label>Tên mới</label>
+      <input class="in" value="${esc(RF.name)}" maxlength="12" oninput="RF.name=this.value;renameLive()">
+      <div class="xs" id="rnErr" style="color:var(--danger);margin-top:5px">${e}</div></div>
+    <div class="note i" style="margin-bottom:13px">Đổi tên chỉ đổi cách hiển thị. Lịch sử ở, đặt phòng,
+      hoá đơn, đồ uống và khai báo của phòng này <b>đi theo tên mới</b>, không mất dữ liệu.</div>
+    <button class="btn" id="rnBtn" ${e||same?'disabled':''} onclick="doRename()">Lưu tên mới</button>`);
+}
+function renameLive(){
+  const e=roomNameErr(RF.name,RF.old), same=RF.name.trim()===RF.old;
+  const b=document.getElementById('rnBtn'), m=document.getElementById('rnErr');
+  if(b) b.disabled=!!(e||same); if(m) m.textContent=e;
+}
+function doRename(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ đổi được tên phòng');
+  const nw=RF.name.trim(), old=RF.old, e=roomNameErr(nw,old);
+  if(e) return toast(e);
+  if(nw===old) return toast('Tên không thay đổi');
+  R(old).code=nw;
+  [STAYS,BOOK,ORD,CONTR,DECL].forEach(a=>a.forEach(x=>{if(x.room===old)x.room=nw;}));
+  audit('room.rename',`${old} → ${nw}`);
+  closeSheet(); render(); toast(`Đã đổi tên phòng ${old} → ${nw}`);
+}
+function nextRoomName(floor){
+  const n=ROOMS.filter(r=>r.floor===floor).length+1;
+  for(let i=n;i<n+200;i++){const c='P'+(floor*100+i); if(!R(c)) return c;}
+  return '';
+}
+function openAddRoom(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ thêm được phòng');
+  const f=Math.max(...ROOMS.map(r=>r.floor));
+  RF={floor:f,type:'don',max:1,name:nextRoomName(f),nameTouched:false};
+  drawAddRoom();
+}
+function drawAddRoom(){
+  const e=roomNameErr(RF.name,'');
+  const flo=[...new Set([...ROOMS.map(r=>r.floor),Math.max(...ROOMS.map(r=>r.floor))+1])].sort((a,b)=>a-b);
+  const cfg=RATES[RF.type]||{};
+  const noPrice=!cfg.dem||!(cfg.dem.gia>0);
+  sheet('Thêm phòng mới',`
+    <div class="fld"><label>Tầng</label><div class="seg">${flo.map(f=>
+      `<button class="${RF.floor===f?'on':''}" onclick="RF.floor=${f};if(!RF.nameTouched)RF.name=nextRoomName(${f});drawAddRoom()">${f}</button>`).join('')}</div></div>
+    <div class="fld"><label>Loại phòng</label><div class="seg">
+      <button class="${RF.type==='don'?'on':''}" onclick="RF.type='don';RF.max=1;drawAddRoom()">Phòng đơn</button>
+      <button class="${RF.type==='doi'?'on':''}" onclick="RF.type='doi';RF.max=2;drawAddRoom()">Phòng đôi</button></div></div>
+    <div class="fld"><label>Số khách tối đa</label><div class="seg">${[1,2,3,4].map(n=>
+      `<button class="${RF.max===n?'on':''}" onclick="RF.max=${n};drawAddRoom()">${n}</button>`).join('')}</div></div>
+    <div class="fld"><label>Tên phòng</label>
+      <input class="in" value="${esc(RF.name)}" maxlength="12" oninput="RF.name=this.value;RF.nameTouched=true;addRoomLive()">
+      <div class="xs" id="arErr" style="color:var(--danger);margin-top:5px">${e}</div></div>
+    <div class="note i" style="margin-bottom:13px">Phòng mới dùng <b>bảng giá chung của loại ${RF.type==='doi'?'phòng đôi':'phòng đơn'}</b>
+      — không cần nhập giá lại. Muốn đổi giá thì vào Cài đặt → Bảng giá.</div>
+    <button class="btn" id="arBtn" ${e?'disabled':''} onclick="doAddRoom()">Thêm phòng</button>`);
+}
+function addRoomLive(){
+  const e=roomNameErr(RF.name,''), b=document.getElementById('arBtn'), m=document.getElementById('arErr');
+  if(b) b.disabled=!!e; if(m) m.textContent=e;
+}
+function doAddRoom(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ thêm được phòng');
+  const nm=RF.name.trim(), e=roomNameErr(nm,''); if(e) return toast(e);
+  const id=Math.max(...ROOMS.map(r=>r.id))+1;
+  ROOMS.push({id,code:nm,floor:RF.floor,room_type:RF.type,max_guests:RF.max,status:'trong',needs_cleaning:false});
+  audit('room.add',`${nm} · tầng ${RF.floor} · ${RF.type==='doi'?'đôi':'đơn'}`);
+  closeSheet(); render(); toast(`Đã thêm phòng ${nm} (tầng ${RF.floor})`);
+}
+function openRoom(code){
+  const r=R(code), s=stayOf(code), c=s?C(s.cust):null;
+  const ctr=r.contract?CONTR.find(x=>x.id===r.contract):null;
+  let h=`<div class="row gap" style="margin-bottom:14px">
+    <span class="ch" style="background:${ST_CL[r.status]}1a;color:${ST_CL[r.status]}">
+      <i class="dot" style="background:${ST_CL[r.status]}"></i>${ST_LB[r.status]}</span>
+    <span class="ch">${r.room_type==='doi'?'Phòng đôi':'Phòng đơn'}</span>
+    <span class="ch">tối đa ${r.max_guests} khách</span>
+    ${isOwner()?`<button class="ch" style="margin-left:auto;cursor:pointer" onclick="openRename('${code}')">✎ Đổi tên</button>`:''}</div>`;
+
+  if(r.note) h+=`<div class="note" style="margin-bottom:14px">${esc(r.note)}</div>`;
+
+  if(ctr){
+    const cu=C(ctr.cust);
+    h+=`<div class="card pad inv" style="margin-bottom:14px">
+      <div class="l"><span class="d">Khách thuê tháng</span><b>${esc(cu.n)}</b></div>
+      <div class="l"><span class="d">Hợp đồng</span><b>${ctr.code}</b></div>
+      <div class="l"><span class="d">Tiền thuê</span><b>${vnd(ctr.rent)}/tháng</b></div>
+      <div class="l"><span class="d">Hết hạn</span><b>${dt(ctr.end)} · ${rel(ctr.end)}</b></div>
+    </div>
+    <button class="btn sec" onclick="go('thue-thang')">Mở hợp đồng</button>`;
+    return sheet('Phòng '+code,h);
+  }
+
+  if(s){
+    const pr=calcPrice(code,s.rt,s.in,NOW,s.guests,s.exp);
+    const dk=ORD.filter(o=>o.stay===s.id&&o.status==='da_xac_nhan').reduce((t,o)=>t+ordTotal(o),0);
+    const nd=DECL.filter(d=>d.stay===s.id&&d.status==='chua_khai').length;
+    h+=`<div class="card pad inv" style="margin-bottom:14px">
+      <div class="l"><span class="d">Khách</span><b>${esc(c.n)}</b></div>
+      <div class="l"><span class="d">Điện thoại</span><b>${esc(c.p||'—')}</b></div>
+      <div class="l"><span class="d">Loại thuê</span><b>${RT_LB[s.rt]}</b></div>
+      <div class="l"><span class="d">Nhận phòng</span><b>${dtm(s.in)}</b></div>
+      <div class="l"><span class="d">Trả dự kiến</span><b>${dtm(s.exp)} · ${rel(s.exp)}</b></div>
+      <div class="l"><span class="d">Số người ở</span><b>${s.occ.length} người</b></div>
+      ${dk?`<div class="l"><span class="d">Đồ uống chưa ghi hoá đơn</span><b>${vnd(dk)}</b></div>`:''}
+      <div class="l tot"><span class="d">Tạm tính đến giờ</span>
+        <span>${pr.ok?vnd(pr.sub+dk):'—'}</span></div>
+    </div>`;
+    if(nd) h+=`<div class="note d" style="margin-bottom:14px">
+      <b>${nd} người chưa khai báo lưu trú.</b>
+      <button class="btn sm" style="margin-top:9px;background:var(--danger);color:#fff"
+        onclick="go('luu-tru')">Khai báo</button></div>`;
+    h+=`<div class="btns" style="margin-bottom:9px">
+        <button class="btn" onclick="openCheckout(${s.id})">Trả phòng</button>
+        <button class="btn sec" onclick="openOrder('${code}')">Thêm đồ uống</button></div>
+      <div class="btns">
+        <button class="btn sec" onclick="openExtend(${s.id})">Gia hạn</button>
+        <button class="btn sec" onclick="openMove(${s.id})">Đổi phòng</button></div>
+      <button class="btn sec" style="margin-top:9px" onclick="openZalo('nhac_tra_phong',${s.cust},${s.id})">
+        Nhắn Zalo cho khách</button>`;
+    return sheet('Phòng '+code,h);
+  }
+
+  if(r.status==='bao_tri'){
+    h+=`<button class="btn ${isOwner()?'':'sec'}" ${isOwner()?'':'disabled'}
+      onclick="setStatus('${code}','trong')">Bỏ bảo trì</button>
+      ${isOwner()?'':'<div class="xs muted" style="text-align:center;margin-top:9px">Chỉ chủ nhà nghỉ đổi được trạng thái bảo trì</div>'}`;
+    return sheet('Phòng '+code,h);
+  }
+  if(r.status==='dang_ve_sinh'){
+    h+=`<div class="note" style="margin-bottom:14px">Phòng chưa vệ sinh xong nên chưa cho khách vào được.</div>
+      <button class="btn" onclick="setStatus('${code}','trong')">Đã dọn xong</button>`;
+    return sheet('Phòng '+code,h);
+  }
+  h+=`<button class="btn" onclick="openCheckin('${code}')">Nhận phòng</button>
+    <div class="btns" style="margin-top:9px">
+      <button class="btn sec" onclick="openNewBook('${code}')">Đặt trước phòng này</button>
+      <button class="btn sec" onclick="openOrder('${code}')">Bán đồ uống</button>
+      <button class="btn sec" onclick="setStatus('${code}','bao_tri')">Đặt bảo trì</button></div>`;
+  sheet('Phòng '+code,h);
+}
+function setStatus(code,st){
+  const r=R(code);
+  if((st==='bao_tri'||r.status==='bao_tri')&&!isOwner())
+    return toast('Chỉ chủ nhà nghỉ đổi được trạng thái bảo trì');
+  r.status=st; r.needs_cleaning=(st==='dang_ve_sinh');
+  if(st==='trong')r.note='';
+  closeSheet(); render(); toast('Phòng '+code+': '+ST_LB[st]);
+}
+/* =====================================================================
+   NHAN PHONG
+   ===================================================================== */
+const DAY_END='12:00', DAY_BOOK_START='14:00';   // chi la goi y mac dinh cho 'Theo ngay', khong phai bang gia
+let CI={};
+function openCheckin(code){
+  const r=R(code);
+  CI={code,rt:r.room_type==='doi'?'dem':'ngay',cust:'',newName:'',newPhone:'',
+      guests:1,hours:2,days:1,occ:[]};
+  defaultOut();
+  drawCheckin();
+}
+function defaultOut(){
+  const r=R(CI.code), cfg=RATES[r.room_type][CI.rt];
+  if(CI.rt==='gio') CI.out=new Date(+NOW+H(CI.hours));
+  else if(CI.rt==='dem'){
+    const d=atTime(NOW,cfg.gio_ket_thuc);
+    CI.out = NOW.getHours()<12 && NOW.getHours()>=0 && NOW<d ? d : new Date(+atTime(new Date(+NOW+D(1)),cfg.gio_ket_thuc));
+  }
+  else if(CI.rt==='ngay') CI.out=atTime(new Date(+NOW+D(CI.days)),DAY_END);   // goi y, nhan vien sua duoc
+  else CI.out=atTime(new Date(+NOW+D(Math.max(CI.days,2))),cfg.gio_tra);
+}
+function drawCheckin(){
+  const r=R(CI.code);
+  const pr=calcPrice(CI.code,CI.rt,NOW,CI.out,CI.guests,CI.out);
+  const rts=['gio','dem','ngay','dai_ngay'];
+  let h=`<div class="fld"><label>Loại thuê</label><div class="seg">${
+    rts.map(k=>`<button class="${CI.rt===k?'on':''}" onclick="CI.rt='${k}';defaultOut();drawCheckin()">${RT_LB[k]}</button>`).join('')}</div></div>`;
+
+  h+=`<div class="fld"><label>Khách đứng tên</label>
+    <select class="in" onchange="CI.cust=this.value;drawCheckin()">
+      <option value="">— Khách mới —</option>
+      ${CUST.filter(c=>!c.sys).map(c=>`<option value="${c.id}" ${CI.cust==c.id?'selected':''}>${esc(c.n)} · ${esc(c.p)}</option>`).join('')}
+    </select></div>`;
+  if(!CI.cust) h+=`<div class="fld"><label>Họ tên khách mới</label>
+      <input class="in" value="${esc(CI.newName)}" placeholder="Nguyễn Văn A"
+        oninput="CI.newName=this.value"></div>
+    <div class="fld"><label>Điện thoại</label>
+      <input class="in" inputmode="tel" value="${esc(CI.newPhone)}" placeholder="09xx xxx xxx"
+        oninput="CI.newPhone=this.value"></div>`;
+
+  if(CI.rt==='gio') h+=`<div class="fld"><label>Dự kiến ở (giờ)</label>
+    <div class="seg">${[1,2,3,4,6].map(n=>`<button class="${CI.hours===n?'on':''}"
+      onclick="CI.hours=${n};defaultOut();drawCheckin()">${n}h</button>`).join('')}</div></div>`;
+  if(CI.rt==='ngay'||CI.rt==='dai_ngay') h+=`<div class="fld"><label>Số ngày</label>
+    <div class="seg">${[1,2,3,5,7].map(n=>`<button class="${CI.days===n?'on':''}"
+      onclick="CI.days=${n};defaultOut();drawCheckin()">${n} ngày</button>`).join('')}</div></div>`;
+
+  h+=`<div class="fld"><label>Số khách trong phòng</label>
+    <div class="seg">${[1,2,3,4].map(n=>`<button class="${CI.guests===n?'on':''}"
+      onclick="CI.guests=${n};drawCheckin()">${n}</button>`).join('')}</div>
+    ${CI.guests>r.max_guests?`<div class="xs" style="color:var(--warn);margin-top:6px">
+      Vượt ${CI.guests-r.max_guests} khách so với sức chứa — sẽ tự cộng phụ thu</div>`:''}</div>`;
+
+  h+=`<div class="card pad" style="margin:16px 0">
+    <div class="xs muted" style="margin-bottom:9px">XEM TRƯỚC TIỀN PHÒNG · ${
+      dtm(NOW)} → ${dtm(CI.out)}</div>`;
+  if(!pr.ok) h+=`<div class="note d">${esc(pr.msg)}. Hệ thống <b>chặn nhận phòng</b> đến khi có giá.</div>`;
+  else{
+    h+=`<div class="inv">${pr.items.map(i=>`<div class="l">
+      <span class="d">${esc(i.d)}<span class="q">${i.q} ${i.u} × ${vnd0(i.up)}</span></span>
+      <span class="num">${vnd(i.amt)}</span></div>`).join('')}
+      <div class="l tot"><span class="d">Tạm tính</span><span class="num">${vnd(pr.sub)}</span></div>
+    </div><div class="xs muted" style="margin-top:8px">${esc(pr.dur.label)} · tính lại chính xác khi trả phòng</div>`;
+  }
+  h+=`</div>`;
+
+  h+=`<div class="note i" style="margin-bottom:14px">Sau khi nhận phòng, hệ thống tự tạo
+    <b>phiếu khai báo lưu trú cho từng người ở</b> — không giả định người đặt là người duy nhất.</div>`;
+
+  h+=`<button class="btn" ${pr.ok?'':'disabled'} onclick="doCheckin()">Xác nhận nhận phòng</button>`;
+  sheet('Nhận phòng '+CI.code,h);
+}
+function doCheckin(){
+  const r=R(CI.code);
+  let cid;
+  if(CI.cust) cid=+CI.cust;
+  else{
+    if(!CI.newName.trim()) return toast('Nhập họ tên khách');
+    cid=Math.max(...CUST.map(c=>c.id))+1;
+    CUST.push({id:cid,n:CI.newName.trim(),p:CI.newPhone.trim(),cat:'viet_nam',
+               cccd:'',dob:'',addr:'',doc:false});
+  }
+  const pr=calcPrice(CI.code,CI.rt,NOW,CI.out,CI.guests,CI.out);
+  if(!pr.ok) return toast(pr.msg);
+  const s={id:++SEQ.stay,room:CI.code,cust:cid,rt:CI.rt,in:new Date(NOW),exp:CI.out,
+           guests:CI.guests,occ:[cid]};
+  STAYS.push(s); r.status='dang_thue'; r.stay=s.id;
+  const c=C(cid);
+  DECL.push({id:++SEQ.decl,stay:s.id,cust:cid,room:CI.code,cat:c.cat,
+    type:c.cat==='viet_nam'?'luu_tru':'tam_tru',status:'chua_khai',
+    deadline:deadlineOf(s.in,c.cat),ref:'',note:''});
+  closeSheet(); render();
+  toast('Đã nhận phòng '+CI.code+' · đã tạo phiếu khai báo lưu trú');
+}
+
+/* =====================================================================
+   TRA PHONG
+   ===================================================================== */
+let CO={};
+function openCheckout(sid){
+  const s=S(sid);
+  CO={sid,disc:0,reason:'',method:'tien_mat',useDep:true};
+  drawCheckout();
+}
+function drawCheckout(){
+  const s=S(CO.sid), c=C(s.cust), r=R(s.room);
+  const pr=calcPrice(s.room,s.rt,s.in,NOW,s.guests,s.exp);
+  const orders=ORD.filter(o=>o.stay===s.id&&o.status==='da_xac_nhan'&&!o.inv);
+  const drinks=[]; orders.forEach(o=>o.items.forEach(i=>drinks.push(
+    {d:P(i.p)?P(i.p).n:'(mặt hàng đã xoá)',q:i.q,u:P(i.p)?un(P(i.p).u):'',
+     up:itemPrice(i),amt:itemPrice(i)*i.q})));
+  const sub=(pr.ok?pr.sub:0)+drinks.reduce((t,d)=>t+d.amt,0);
+  const maxPct=Math.round(sub*SET.staff_max_discount_percent/100);
+  const cap=isOwner()?sub:Math.min(maxPct,SET.staff_max_discount_amount);
+  const disc=Math.min(CO.disc,sub);
+  const due=sub-disc;
+  const deps=DEPOS.filter(d=>d.cust===s.cust&&d.status==='dang_giu'&&!d.contract);
+  let depApplied=0;
+  if(CO.useDep) deps.forEach(d=>{if(d.amt<=due-depApplied)depApplied+=d.amt});
+  const total=due-depApplied;
+
+  let h=`<div class="card pad inv" style="margin-bottom:14px">
+    <div class="l"><span class="d">Khách</span><b>${esc(c.n)}</b></div>
+    <div class="l"><span class="d">Phòng</span><b>${s.room} · ${RT_LB[s.rt]}</b></div>
+    <div class="l"><span class="d">Nhận</span><b>${dtm(s.in)}</b></div>
+    <div class="l"><span class="d">Trả</span><b>${dtm(NOW)}</b></div>
+    <div class="l"><span class="d">Thời lượng</span><b>${pr.ok?esc(pr.dur.label):'—'}</b></div>
+  </div>`;
+
+  h+=`<div class="card pad inv" style="margin-bottom:14px">
+    <div class="xs muted" style="margin-bottom:7px">TIỀN PHÒNG</div>
+    ${pr.ok?pr.items.map(i=>`<div class="l">
+      <span class="d">${esc(i.d)}<span class="q">${i.q} ${i.u} × ${vnd0(i.up)}</span></span>
+      <span class="num">${vnd(i.amt)}</span></div>`).join(''):`<div class="note d">${esc(pr.msg)}</div>`}
+    ${drinks.length?`<div class="xs muted" style="margin:11px 0 7px">ĐỒ UỐNG</div>
+      ${drinks.map(d=>`<div class="l"><span class="d">${esc(d.d)}
+        <span class="q">${d.q} ${d.u} × ${vnd0(d.up)}</span></span>
+        <span class="num">${vnd(d.amt)}</span></div>`).join('')}`:''}
+    <div class="l"><span class="d"><b>Tổng trước giảm</b></span><b class="num">${vnd(sub)}</b></div>
+    <div id="ckLines">${ckLines(disc,depApplied,total)}</div>
+  </div>`;
+
+  h+=`<div class="fld"><label>Giảm giá (đồng) — tối đa ${vnd(cap)}${isOwner()?'':' theo hạn mức nhân viên'}</label>
+    <input class="in num" inputmode="numeric" value="${CO.disc||''}" placeholder="0"
+      oninput="CO.disc=Math.max(0,parseInt(this.value.replace(/\\D/g,''))||0);ckLive()"></div>
+    <div class="fld" id="ckReasonBox" style="display:${CO.disc>0?'block':'none'}">
+      <label>Lý do giảm giá (không bắt buộc)</label>
+      <input class="in" value="${esc(CO.reason)}" placeholder="Khách quen, ở dài ngày…"
+        oninput="CO.reason=this.value;ckLive()"></div>
+    <div class="note d" id="ckWarn" style="margin-bottom:13px;display:none"></div>`;
+  if(deps.length) h+=`<label class="row gap card pad" style="margin-bottom:13px">
+    <input type="checkbox" ${CO.useDep?'checked':''} onchange="CO.useDep=this.checked;drawCheckout()">
+    <span style="flex:1"><b class="small">Trừ tiền cọc</b>
+      <span class="xs muted" style="display:block">Đang giữ ${vnd(deps.reduce((t,d)=>t+d.amt,0))}.
+      Khoản lớn hơn số phải trả sẽ giữ nguyên, không làm hoá đơn âm.</span></span></label>`;
+
+  h+=`<div class="fld"><label>Hình thức thanh toán</label><div class="seg">
+    ${[['tien_mat','Tiền mặt'],['chuyen_khoan','Chuyển khoản'],['qr','Quét QR']].map(([k,l])=>
+      `<button class="${CO.method===k?'on':''}" onclick="CO.method='${k}';drawCheckout()">${l}</button>`).join('')}
+  </div></div>`;
+  if(CO.method!=='tien_mat') h+=`<div class="note" style="margin-bottom:13px">
+    ${SET.bank_code} · ${SET.bank_account_number} · ${SET.bank_account_name}<br>
+    <b>Chỉ bấm xác nhận khi tiền đã về tài khoản.</b> Hệ thống không tự biết khách đã chuyển.</div>`;
+
+  h+=`<button class="btn" id="ckBtn" ${pr.ok&&CO.disc<=cap?'':'disabled'}
+    onclick="doCheckout(${total},${sub},${disc},${depApplied})">
+    Chốt hoá đơn · thu ${vnd(total)}</button>
+    <button class="btn sec" style="margin-top:9px"
+    onclick="openZalo('nhac_tra_phong',${s.cust},${s.id})">Gửi hoá đơn qua Zalo</button>`;
+  sheet('Trả phòng '+s.room,h);
+  CO._pr=pr; CO._sub=sub; CO._cap=cap; CO._deps=deps; ckLive();
+}
+function ckLines(disc,dep,total){
+  return (disc?`<div class="l neg"><span class="d">Giảm giá${CO.reason.trim()?' — '+esc(CO.reason.trim()):''}</span>
+      <span class="num">−${vnd0(disc)} đ</span></div>`:'')
+   +(dep?`<div class="l neg"><span class="d">Trừ tiền cọc đang giữ</span>
+      <span class="num">−${vnd0(dep)} đ</span></div>`:'')
+   +`<div class="l tot"><span class="d">Khách phải trả</span><span class="num">${vnd(total)}</span></div>`;
+}
+/* cap nhat tuc thi khi go: khong ve lai de giu con tro trong o nhap */
+function ckLive(){
+  const sub=CO._sub, cap=CO._cap, pr=CO._pr; if(sub==null) return;
+  const disc=Math.min(CO.disc,sub), due=sub-disc;
+  let dep=0;
+  if(CO.useDep) CO._deps.forEach(d=>{if(d.amt<=due-dep)dep+=d.amt});
+  const total=due-dep;
+  const $=id=>document.getElementById(id);
+  if($('ckLines')) $('ckLines').innerHTML=ckLines(disc,dep,total);
+  if($('ckReasonBox')) $('ckReasonBox').style.display=CO.disc>0?'block':'none';
+  const over=CO.disc>cap, warn=$('ckWarn');
+  if(warn){
+    if(over){warn.style.display='block';
+      warn.textContent=`Vượt hạn mức giảm giá${isOwner()?'':' của nhân viên'} (${vnd(cap)}). ${isOwner()?'':'Cần chủ nhà nghỉ duyệt.'}`;}
+    else warn.style.display='none';
+  }
+  const b=$('ckBtn');
+  if(b){
+    b.disabled=!(pr&&pr.ok&&!over);
+    b.textContent='Chốt hoá đơn · thu '+vnd(total);
+    b.setAttribute('onclick',`doCheckout(${total},${sub},${disc},${dep})`);
+  }
+}
+function doCheckout(total,sub,disc,dep){
+  const s=S(CO.sid), r=R(s.room);
+  const iv={id:++SEQ.inv,day:new Date(NOW),sub,disc,total,paid:total,
+            rt:s.rt,tp:r.room_type,drink:0};
+  INV.push(iv); PAY.push({inv:iv.id,amt:total,day:new Date(NOW)});
+  ORD.filter(o=>o.stay===s.id&&o.status==='da_xac_nhan'&&!o.inv).forEach(o=>o.inv=iv.id);
+  if(dep>0){let left=dep;DEPOS.forEach(d=>{
+    if(d.cust===s.cust&&d.status==='dang_giu'&&!d.contract&&d.amt<=left){
+      d.status='da_tru';left-=d.amt;}});}
+  s.out=new Date(NOW);
+  r.status='dang_ve_sinh'; r.needs_cleaning=true; delete r.stay;
+  closeSheet(); render();
+  toast(`Đã chốt HD-${iv.id} · thu ${vnd(total)} · phòng ${s.room} chuyển sang dọn`);
+}
+
+/* ---------- gia han / doi phong ---------- */
+function openExtend(sid){
+  const s=S(sid);
+  sheet('Gia hạn '+s.room,`
+    <div class="card pad inv" style="margin-bottom:14px">
+      <div class="l"><span class="d">Trả dự kiến hiện tại</span><b>${dtm(s.exp)}</b></div></div>
+    <div class="fld"><label>Gia hạn thêm</label><div class="seg">
+      ${[['1 giờ',H(1)],['2 giờ',H(2)],['Nửa ngày',H(12)],['1 ngày',D(1)]].map(([l,ms])=>
+        `<button onclick="doExtend(${sid},${ms})">${l}</button>`).join('')}
+    </div></div>
+    <div class="note i">Hệ thống kiểm tra phòng có khách đặt trước trong khoảng đó không
+      — nếu có sẽ chặn gia hạn.</div>`);
+}
+function doExtend(sid,ms){
+  const s=S(sid); s.exp=new Date(+s.exp+ms);
+  const pr=calcPrice(s.room,s.rt,s.in,s.exp,s.guests,s.exp);
+  closeSheet(); render();
+  toast(`Gia hạn đến ${dtm(s.exp)}`+(pr.ok?` · dự kiến ${vnd(pr.sub)}`:''));
+}
+function openMove(sid){
+  const s=S(sid);
+  const free=ROOMS.filter(r=>r.status==='trong'&&!r.needs_cleaning);
+  sheet('Đổi phòng '+s.room, free.length?`
+    <div class="fld"><label>Chọn phòng trống</label></div>
+    <div class="lst">${free.map(r=>`<button class="li" onclick="doMove(${sid},'${r.code}')">
+      <span class="av">${rtag(r.code)}</span>
+      <span style="flex:1"><span class="tt">${r.code}</span>
+      <span class="ds">${r.room_type==='doi'?'Phòng đôi':'Phòng đơn'} · tầng ${r.floor}</span></span>
+      <span class="muted">›</span></button>`).join('')}</div>
+    <div class="note i" style="margin-top:14px">Phòng cũ tự chuyển sang <b>đang vệ sinh</b>.
+      Đồ uống chưa thanh toán chuyển theo khách.</div>`
+    :`<div class="ghost">Không có phòng nào trống và đã dọn sạch.</div>`);
+}
+function doMove(sid,to){
+  const s=S(sid), old=R(s.room);
+  old.status='dang_ve_sinh'; old.needs_cleaning=true; delete old.stay;
+  s.room=to; const nr=R(to); nr.status='dang_thue'; nr.stay=s.id;
+  ORD.filter(o=>o.stay===s.id).forEach(o=>o.room=to);
+  DECL.filter(d=>d.stay===s.id).forEach(d=>d.room=to);
+  closeSheet(); render(); toast(`Đã đổi sang phòng ${to}`);
+}
+/* =====================================================================
+   VIEW: KHAI BAO LUU TRU / TAM TRU CONG AN
+   ===================================================================== */
+const DS_LB={chua_khai:'Chưa khai',cho_xac_nhan:'Chờ xác nhận',da_xac_nhan:'Đã xác nhận',khong_ap_dung:'Không áp dụng'};
+const DS_CH={chua_khai:'r',cho_xac_nhan:'y',da_xac_nhan:'g',khong_ap_dung:'n'};
+function declComplete(d){
+  const c=C(d.cust);
+  if(!c.addr||!c.dob) return false;
+  return d.cat==='viet_nam'?!!c.cccd:(!!c.pp&&!!c.nat);
+}
+function vResidence(){
+  const all=declOpen().sort((a,b)=>
+    (a.status==='chua_khai'?0:1)-(b.status==='chua_khai'?0:1)||a.deadline-b.deadline);
+  const n=k=>all.filter(d=>d.status===k).length;
+  let h=`<div class="wrap">
+    <div class="tiles" style="margin-bottom:4px">
+      <div class="tile ${n('chua_khai')?'bad':''}"><div class="lb">Chưa khai</div>
+        <div class="vl num">${n('chua_khai')}</div>
+        ${declOver().length?`<div class="sub" style="color:var(--danger)">${declOver().length} quá hạn</div>`:''}</div>
+      <div class="tile"><div class="lb">Chờ xác nhận</div><div class="vl num">${n('cho_xac_nhan')}</div></div>
+      <div class="tile"><div class="lb">Đã xác nhận</div><div class="vl num">${n('da_xac_nhan')}</div></div>
+      <div class="tile"><div class="lb">Tổng cần khai</div><div class="vl num">${all.length}</div></div>
+    </div>
+
+    <div class="note i" style="margin:14px 0">
+      Ứng dụng <b>không tự gửi</b> dữ liệu lên cổng Công an. Nó chuẩn bị sẵn thông tin,
+      theo dõi hạn chót, và lưu mã xác nhận. Nhân viên vẫn tự nhập trên cổng.
+    </div>
+
+    ${portalBtn('Mở cổng Công an','margin-bottom:16px')}`;
+
+  if(!all.length) h+=`<div class="ghost">Không có khách nào đang lưu trú.</div>`;
+  else h+=`<div class="lst">${all.map(d=>{
+    const c=C(d.cust), over=d.status==='chua_khai'&&d.deadline<NOW;
+    const ok=declComplete(d);
+    return `<button class="li" onclick="openDecl(${d.id})">
+      <span class="av" style="${over?'background:var(--danger-s);color:var(--danger)':''}">${initials(c.n)}</span>
+      <span style="flex:1;min-width:0">
+        <span class="tt">${esc(c.n)}</span>
+        <span class="ds">${d.room} · ${d.cat==='viet_nam'?'Công dân VN':'Người nước ngoài · '+esc(c.nat)}
+          ${ok?'':' · <b style="color:var(--warn)">thiếu thông tin</b>'}</span></span>
+      <span class="rt">
+        <span class="ch ${DS_CH[d.status]}">${DS_LB[d.status]}</span>
+        <span class="xs ${over?'':'muted'}" style="display:block;margin-top:3px;${over?'color:var(--danger);font-weight:600':''}">
+          ${d.status==='chua_khai'?(over?'quá hạn '+rel(d.deadline).replace('quá ',''):'hạn '+hm(d.deadline)):(d.ref||'—')}</span>
+      </span></button>`;
+  }).join('')}</div>`;
+
+  h+=`<div class="sec">Hạn chót đang áp dụng</div>
+    <div class="card pad inv">
+      <div class="l"><span class="d">Công dân Việt Nam</span>
+        <b>trước ${SET.deadline_vn_cutoff_time}</b></div>
+      <div class="l"><span class="d">Đến sau ${SET.deadline_vn_cutoff_time}</span>
+        <b>trước ${SET.deadline_vn_next_morning} hôm sau</b></div>
+      <div class="l"><span class="d">Người nước ngoài</span>
+        <b>trong ${SET.deadline_foreign_hours} giờ</b></div>
+    </div>
+    <div class="xs muted" style="margin-top:9px">
+      Theo Thông tư 116/2026/TT-BCA (hiệu lực 01/7/2026). Nghị định 347/2026/NĐ-CP:
+      phạt 2–12 triệu đồng tuỳ số người không được thông báo.
+      Hạn chót nằm trong Cài đặt, không hardcode — quy định đổi thì sửa cấu hình.
+    </div>`;
+  return h+`</div>`;
+}
+
+function openDecl(id){
+  const d=DECL.find(x=>x.id===id), c=C(d.cust), s=S(d.stay);
+  const over=d.status==='chua_khai'&&d.deadline<NOW;
+  const ok=declComplete(d);
+  const F=d.cat==='viet_nam'
+    ?[['Họ và tên',c.n],['Số CCCD',c.cccd],['Ngày sinh',c.dob?dt(new Date(c.dob)):''],
+      ['Giới tính',c.g==='nam'?'Nam':c.g==='nu'?'Nữ':''],['Nơi thường trú',c.addr],
+      ['Thời gian đến',dtm(s.in)],['Dự kiến đi',dtm(s.exp)],['Nơi lưu trú',SET.hotel_address]]
+    :[['Họ và tên',c.n],['Quốc tịch',c.nat],['Số hộ chiếu',c.pp],
+      ['Ngày sinh',c.dob?dt(new Date(c.dob)):''],['Địa chỉ',c.addr],
+      ['Thời gian đến',dtm(s.in)],['Dự kiến đi',dtm(s.exp)],['Nơi lưu trú',SET.hotel_address]];
+
+  let h=`<div class="row gap" style="margin-bottom:13px">
+    <span class="ch ${DS_CH[d.status]}">${DS_LB[d.status]}</span>
+    <span class="ch ${d.cat==='viet_nam'?'b':'y'}">${d.cat==='viet_nam'?'Thông báo lưu trú':'Khai báo tạm trú'}</span>
+    <span class="ch">${d.room}</span></div>`;
+
+  h+=`<div class="note ${over?'d':'i'}" style="margin-bottom:14px">
+    Hạn chót: <b>${dtm(d.deadline)}</b> — ${rel(d.deadline)}.
+    ${over?' Đã quá hạn, cần khai ngay.':''}</div>`;
+
+  if(!ok) h+=`<div class="note" style="margin-bottom:14px">
+    <b>Thiếu thông tin bắt buộc.</b> Bổ sung ở mục Khách hàng trước khi khai.
+    <button class="btn sm sec" style="margin-top:9px" onclick="openCust(${c.id})">Bổ sung</button></div>`;
+
+  h+=`<div class="stp"><span class="n">1</span><div class="c">
+    <b>Copy từng trường</b><span>Bấm vào dòng để copy, dán sang cổng Công an hoặc VNeID</span></div></div>`;
+  h+=F.map(([k,v])=>`<button class="cp" onclick="copy(${JSON.stringify(String(v||'')).replace(/"/g,'&quot;')},'Đã copy ${esc(k)}')">
+    <span style="flex:1;min-width:0"><span class="k">${esc(k)}</span>
+      <span class="v">${v?esc(v):'<i style="color:var(--danger)">chưa có</i>'}</span></span>
+    <span class="ci">COPY</span></button>`).join('');
+  h+=`<button class="btn sec" style="margin:4px 0 16px"
+    onclick="copy(${JSON.stringify(F.map(([k,v])=>k+': '+(v||'')).join('\n')).replace(/"/g,'&quot;')},'Đã copy toàn bộ')">
+    Copy toàn bộ thông tin</button>`;
+
+  h+=`<div class="stp"><span class="n">2</span><div class="c">
+    <b>Khai trên cổng chính thức</b>
+    <span>${portalOk().ok?esc(SET.police_portal_url):'chưa cấu hình địa chỉ hợp lệ'}</span></div></div>
+  ${portalBtn('Mở cổng Công an','margin-bottom:16px')}`;
+
+  h+=`<div class="stp"><span class="n">3</span><div class="c">
+    <b>Quay lại cập nhật kết quả</b><span>Nhập mã xác nhận cổng trả về</span></div></div>
+  <div class="fld"><label>Mã xác nhận</label>
+    <input class="in" id="dref" value="${esc(d.ref)}" placeholder="VD: LT-2026-884017"></div>
+  <div class="fld"><label>Ghi chú</label>
+    <input class="in" id="dnote" value="${esc(d.note)}" placeholder="không bắt buộc"></div>
+  <div class="btns">
+    <button class="btn sec" onclick="saveDecl(${id},'cho_xac_nhan')">Đã nhập, chờ xác nhận</button>
+    <button class="btn" onclick="saveDecl(${id},'da_xac_nhan')">Đã xác nhận</button>
+  </div>
+  <div class="xs muted" style="text-align:center;margin-top:10px">
+    Trạng thái “đã xác nhận” bắt buộc phải có mã — ràng buộc ở tầng database.</div>`;
+  sheet('Khai báo · '+c.n.split(' ').slice(-2).join(' '),h);
+}
+function saveDecl(id,st){
+  const d=DECL.find(x=>x.id===id);
+  const ref=(document.getElementById('dref').value||'').trim();
+  const note=(document.getElementById('dnote').value||'').trim();
+  if(st==='da_xac_nhan'&&!ref)
+    return toast('Phải nhập mã xác nhận từ cổng Công an');
+  d.ref=ref; d.note=note; d.status=st; d.submitted=new Date(NOW);
+  closeSheet(); render();
+  toast(st==='da_xac_nhan'?'Đã ghi nhận xác nhận lưu trú':'Đã đánh dấu chờ xác nhận');
+}
+
+/* =====================================================================
+   BAN DO UONG
+   ===================================================================== */
+let OD={};
+function openOrder(code){
+  const s=stayOf(code);
+  OD={code,stay:s?s.id:null,items:{},settle:s?'ghi_vao_hoa_don':'tra_ngay'};
+  drawOrder();
+}
+function drawOrder(){
+  const tot=Object.entries(OD.items).reduce((t,[id,q])=>t+P(+id).sell*q,0);
+  const anyZero=Object.keys(OD.items).some(id=>!P(+id).sell);
+  let h=`<div class="row gap" style="margin-bottom:13px">
+    <span class="ch b">Phòng ${OD.code}</span>
+    ${OD.stay?'<span class="ch">có khách đang ở</span>':'<span class="ch y">không có khách lưu trú</span>'}</div>`;
+
+  h+=`<div class="lst" style="margin-bottom:14px">${PROD.filter(p=>p.act).map(p=>{
+    const q=OD.items[p.id]||0;
+    const out=p.stock<=0;
+    return `<div class="li">
+      ${pimg(p)}
+      <span style="flex:1;min-width:0"><span class="tt">${esc(p.n)}</span>
+        <span class="ds">${p.sell?vnd(p.sell):'<b style="color:var(--danger)">chưa có giá bán</b>'}
+          · tồn ${p.stock}${p.stock<=p.min?' <b style="color:var(--warn)">(thấp)</b>':''}</span></span>
+      <span class="rt row gap" style="gap:7px">
+        <button class="x" ${q?'':'disabled'} onclick="setQ(${p.id},-1)">−</button>
+        <b class="num" style="min-width:16px;text-align:center">${q}</b>
+        <button class="x" ${out?'disabled':''} style="background:var(--jade-s);color:var(--jade-d)"
+          onclick="setQ(${p.id},1)">+</button>
+      </span></div>`;
+  }).join('')}</div>`;
+
+  if(tot){
+    h+=`<div class="card pad inv" style="margin-bottom:14px">
+      ${Object.entries(OD.items).map(([id,q])=>{const p=P(+id);
+        return `<div class="l"><span class="d">${esc(p.n)}
+          <span class="q">${q} ${un(p.u)} × ${vnd0(p.sell)}</span></span>
+          <span class="num">${vnd(p.sell*q)}</span></div>`}).join('')}
+      <div class="l tot"><span class="d">Tổng</span><span class="num">${vnd(tot)}</span></div></div>`;
+    h+=`<div class="fld"><label>Thanh toán</label><div class="seg">
+      <button class="${OD.settle==='ghi_vao_hoa_don'?'on':''}" ${OD.stay?'':'disabled'}
+        onclick="OD.settle='ghi_vao_hoa_don';drawOrder()">Ghi vào hoá đơn phòng</button>
+      <button class="${OD.settle==='tra_ngay'?'on':''}"
+        onclick="OD.settle='tra_ngay';drawOrder()">Trả ngay</button></div></div>`;
+  }
+  h+=`<button class="btn" ${tot&&!anyZero?'':'disabled'} onclick="doOrder()">
+    ${tot?'Xác nhận · '+vnd(tot):'Chọn đồ uống'}</button>
+  <div class="xs muted" style="text-align:center;margin-top:10px">
+    Tồn kho chỉ bị trừ khi xác nhận, trong một transaction. Huỷ đơn thì hoàn kho.</div>`;
+  sheet('Đồ uống · '+OD.code,h);
+}
+function setQ(id,d){
+  const p=P(id), cur=OD.items[id]||0, nx=cur+d;
+  if(nx>p.stock) return toast(`Tồn kho ${p.n} chỉ còn ${p.stock}`);
+  if(nx<=0) delete OD.items[id]; else OD.items[id]=nx;
+  drawOrder();
+}
+function doOrder(){
+  const items=Object.entries(OD.items).map(([id,q])=>
+    ({p:+id,q,up:P(+id).sell,uc:P(+id).buy}));
+  const o={id:++SEQ.so,room:OD.code,stay:OD.stay,items,status:'da_xac_nhan',settle:OD.settle};
+  items.forEach(i=>{P(i.p).stock-=i.q});
+  ORD.push(o);
+  const low=items.map(i=>P(i.p)).filter(p=>p.stock<=p.min);
+  closeSheet(); render();
+  toast(OD.settle==='tra_ngay'
+    ?`Đã bán ${vnd(ordTotal(o))} · thu ngay`
+    :`Đã ghi ${vnd(ordTotal(o))} vào hoá đơn phòng ${o.room}`);
+  if(low.length) setTimeout(()=>toast('Tồn kho thấp: '+low.map(p=>p.n).join(', ')),2300);
+}
+/* =====================================================================
+   DAT PHONG
+   ===================================================================== */
+const BOOK=[
+  {id:++SEQ.bk,room:'P102',cust:2,rt:'dem',in:new Date(+atTime(new Date(+NOW+D(1)),'22:00')),
+   out:new Date(+atTime(new Date(+NOW+D(2)),'12:00')),guests:2,status:'da_xac_nhan',dep:200000,src:'zalo'},
+  {id:++SEQ.bk,room:'P104',cust:4,rt:'ngay',in:new Date(+atTime(new Date(+NOW+D(3)),'14:00')),
+   out:new Date(+atTime(new Date(+NOW+D(5)),'12:00')),guests:2,status:'cho_xac_nhan',dep:0,src:'dien_thoai'}
+];
+const BK_LB={cho_xac_nhan:'Chờ xác nhận',da_xac_nhan:'Đã xác nhận',da_nhan_phong:'Đã nhận phòng',
+  hoan_thanh:'Hoàn thành',da_huy:'Đã huỷ',khong_den:'Không đến'};
+const BK_CH={cho_xac_nhan:'y',da_xac_nhan:'b',da_nhan_phong:'g',hoan_thanh:'n',da_huy:'n',khong_den:'r'};
+
+function vBookings(){
+  const act=BOOK.filter(b=>['cho_xac_nhan','da_xac_nhan'].includes(b.status))
+                .sort((a,b)=>a.in-b.in);
+  let h=`<div class="wrap">
+    <div class="note i" style="margin-bottom:14px">
+      Chống trùng phòng đặt ở <b>tầng database</b> bằng <code>EXCLUDE</code> constraint của Postgres —
+      không thể lách kể cả khi gọi API trực tiếp. Hợp đồng thuê tháng cũng sinh một booking
+      nên dùng chung đúng ràng buộc đó.</div>`;
+  h+=`<div class="sec">Đặt trước (${act.length})</div>`;
+  h+=act.length?`<div class="lst">${act.map(b=>{const c=C(b.cust);
+    return `<button class="li" onclick="openBook(${b.id})">
+      <span class="av">${rtag(b.room)}</span>
+      <span style="flex:1;min-width:0"><span class="tt">${esc(c.n)}</span>
+        <span class="ds">${b.room} · ${RT_LB[b.rt]} · ${dtm(b.in)}</span></span>
+      <span class="rt"><span class="ch ${BK_CH[b.status]}">${BK_LB[b.status]}</span>
+        <span class="xs muted" style="display:block;margin-top:3px">${rel(b.in)}</span></span>
+    </button>`}).join('')}</div>`:`<div class="ghost">Chưa có đặt phòng nào.</div>`;
+  h+=`<button class="btn" style="margin-top:14px" onclick="openNewBook()">Tạo đặt phòng mới</button>`;
+  return h+`</div>`;
+}
+/* ---------- tao dat phong moi ---------- */
+let NB={};
+const BK_ACTIVE=['cho_xac_nhan','da_xac_nhan'];
+function nbDefaults(){
+  const r=R(NB.room), cfg=RATES[r.room_type][NB.rt];
+  NB.time = NB.rt==='dem'?cfg.gio_bat_dau : NB.rt==='gio'?'09:00' : NB.rt==='ngay'?DAY_BOOK_START : cfg.gio_nhan;
+  if(NB.rt==='ngay'){ NB.endTime=DAY_END; NB.endDate=ymd(new Date(+new Date(NB.date+'T00:00:00')+D(NB.days||1))); }
+}
+function nbRange(){
+  const r=R(NB.room), cfg=RATES[r.room_type][NB.rt];
+  const [y,m,d]=NB.date.split('-').map(Number);
+  const t=toTime(NB.time);
+  const tin=new Date(y,m-1,d,t.h,t.m,0,0);
+  let tout;
+  if(NB.rt==='gio') tout=new Date(+tin+H(NB.hours));
+  else if(NB.rt==='dem') tout=atTime(new Date(+tin+(t.h>=12?D(1):0)),cfg.gio_ket_thuc);
+  else if(NB.rt==='ngay'){
+    if(NB.endDate){ const [y2,m2,d2]=NB.endDate.split('-').map(Number), e=toTime(NB.endTime||DAY_END); tout=new Date(y2,m2-1,d2,e.h,e.m,0,0); }
+    else tout=atTime(new Date(+tin+D(NB.days||1)),NB.endTime||DAY_END);
+  }
+  else tout=atTime(new Date(+tin+D(Math.max(NB.days,2))),cfg.gio_tra);
+  return {tin,tout};
+}
+function nbConflict(tin,tout){
+  const b=BOOK.find(x=>x.room===NB.room&&BK_ACTIVE.includes(x.status)&&x.in<tout&&x.out>tin);
+  if(b) return `Phòng ${NB.room} đã có người đặt ${dtm(b.in)} → ${dtm(b.out)}.`;
+  const s=STAYS.find(x=>x.room===NB.room&&!x.out&&x.in<tout&&x.exp>tin);
+  if(s) return `Phòng ${NB.room} đang có khách ở đến ${dtm(s.exp)}.`;
+  if(R(NB.room).status==='bao_tri') return `Phòng ${NB.room} đang bảo trì.`;
+  return '';
+}
+function openNewBook(code){
+  const tmr=new Date(+NOW+D(1));
+  const first=code||(ROOMS.find(r=>r.status!=='bao_tri')||ROOMS[0]).code;
+  NB={room:first,rt:'dem',cust:'',newName:'',newPhone:'',date:ymd(tmr),time:'22:00',
+      hours:2,days:1,guests:1,dep:0,src:'dien_thoai'};
+  NB.rt=R(first).room_type==='doi'?'dem':'ngay'; nbDefaults();
+  drawNewBook();
+}
+function drawNewBook(){
+  const r=R(NB.room), {tin,tout}=nbRange();
+  const pr=calcPrice(NB.room,NB.rt,tin,tout,NB.guests,tout);
+  const conflict=nbConflict(tin,tout);
+  const past=tin<NOW;
+  const needName=!NB.cust&&!NB.newName.trim();
+  const rts=['gio','dem','ngay','dai_ngay'];
+  let h=`<div class="fld"><label>Phòng</label>
+    <select class="in" onchange="NB.room=this.value;nbDefaults();drawNewBook()">
+      ${ROOMS.filter(x=>x.status!=='bao_tri').map(x=>`<option value="${x.code}" ${NB.room===x.code?'selected':''}>
+        ${x.code} · ${x.room_type==='doi'?'phòng đôi':'phòng đơn'}</option>`).join('')}
+    </select></div>
+  <div class="fld"><label>Loại thuê</label><div class="seg">${
+    rts.map(k=>`<button class="${NB.rt===k?'on':''}" onclick="NB.rt='${k}';nbDefaults();drawNewBook()">${RT_LB[k]}</button>`).join('')}</div></div>
+  <div class="fld"><label>Khách đứng tên</label>
+    <select class="in" onchange="NB.cust=this.value;drawNewBook()">
+      <option value="">— Khách mới —</option>
+      ${CUST.filter(c=>!c.sys).map(c=>`<option value="${c.id}" ${NB.cust==c.id?'selected':''}>${esc(c.n)} · ${esc(c.p)}</option>`).join('')}
+    </select></div>`;
+  if(!NB.cust) h+=`<div class="fld"><label>Họ tên khách mới</label>
+      <input class="in" value="${esc(NB.newName)}" placeholder="Nguyễn Văn A"
+        oninput="NB.newName=this.value" onchange="drawNewBook()"></div>
+    <div class="fld"><label>Điện thoại</label>
+      <input class="in" inputmode="tel" value="${esc(NB.newPhone)}" placeholder="09xx xxx xxx"
+        oninput="NB.newPhone=this.value"></div>`;
+  h+=`<div class="fld"><label>Ngày nhận</label>
+      <input class="in" type="date" value="${NB.date}" onchange="NB.date=this.value||NB.date;drawNewBook()"></div>
+    <div class="fld"><label>Giờ nhận</label>
+      <input class="in" type="time" value="${NB.time}" onchange="NB.time=this.value||NB.time;drawNewBook()"></div>`;
+  if(NB.rt==='gio') h+=`<div class="fld"><label>Dự kiến ở (giờ)</label><div class="seg">${
+    [1,2,3,4,6].map(n=>`<button class="${NB.hours===n?'on':''}" onclick="NB.hours=${n};drawNewBook()">${n}h</button>`).join('')}</div></div>`;
+  if(NB.rt==='ngay'||NB.rt==='dai_ngay') h+=`<div class="fld"><label>Số ngày</label><div class="seg">${
+    [1,2,3,5,7].map(n=>`<button class="${NB.days===n?'on':''}" onclick="NB.days=${n};drawNewBook()">${n} ngày</button>`).join('')}</div></div>`;
+  h+=`<div class="fld"><label>Số khách</label><div class="seg">${
+    [1,2,3,4].map(n=>`<button class="${NB.guests===n?'on':''}" onclick="NB.guests=${n};drawNewBook()">${n}</button>`).join('')}</div></div>
+  <div class="fld"><label>Tiền cọc (đồng, không bắt buộc)</label>
+    <input class="in num" inputmode="numeric" value="${NB.dep||''}" placeholder="0"
+      oninput="NB.dep=Math.max(0,parseInt(this.value.replace(/\\D/g,''))||0)"></div>
+  <div class="fld"><label>Khách đặt qua</label><div class="seg">${
+    [['dien_thoai','Điện thoại'],['zalo','Zalo'],['truc_tiep','Trực tiếp']].map(([k,l])=>
+      `<button class="${NB.src===k?'on':''}" onclick="NB.src='${k}';drawNewBook()">${l}</button>`).join('')}</div></div>`;
+
+  h+=`<div class="card pad" style="margin:16px 0">
+    <div class="xs muted" style="margin-bottom:9px">${dtm(tin)} → ${dtm(tout)}</div>`;
+  if(conflict) h+=`<div class="note d">${esc(conflict)} Hệ thống <b>chặn đặt trùng</b> — chọn phòng hoặc giờ khác.</div>`;
+  else if(past) h+=`<div class="note d">Giờ nhận đã qua. Nếu khách đang đến, hãy dùng <b>Phòng → Nhận phòng</b>.</div>`;
+  else if(!pr.ok) h+=`<div class="note d">${esc(pr.msg)}.</div>`;
+  else h+=`<div class="inv">${pr.items.map(i=>`<div class="l">
+      <span class="d">${esc(i.d)}<span class="q">${i.q} ${i.u} × ${vnd0(i.up)}</span></span>
+      <span class="num">${vnd(i.amt)}</span></div>`).join('')}
+      <div class="l tot"><span class="d">Dự kiến</span><span class="num">${vnd(pr.sub)}</span></div></div>
+      <div class="xs muted" style="margin-top:8px">Giá chốt theo bảng giá hiện tại; tính lại khi trả phòng.</div>`;
+  h+=`</div>`;
+  h+=`<button class="btn" ${(conflict||past||!pr.ok||needName)?'disabled':''} onclick="doNewBook()">Xác nhận đặt phòng</button>
+    ${needName?'<div class="xs muted" style="margin-top:8px;text-align:center">Nhập tên khách để tiếp tục</div>':''}`;
+  sheet('Đặt phòng mới',h);
+}
+function doNewBook(){
+  const {tin,tout}=nbRange();
+  if(nbConflict(tin,tout)) return toast('Phòng đã bị trùng lịch');
+  let cid;
+  if(NB.cust) cid=+NB.cust;
+  else{
+    if(!NB.newName.trim()) return toast('Nhập họ tên khách');
+    cid=Math.max(...CUST.map(c=>c.id))+1;
+    CUST.push({id:cid,n:NB.newName.trim(),p:NB.newPhone.trim(),cat:'viet_nam',cccd:'',dob:'',addr:'',doc:false});
+  }
+  const b={id:++SEQ.bk,room:NB.room,cust:cid,rt:NB.rt,in:tin,out:tout,guests:NB.guests,
+    status:NB.dep>0?'da_xac_nhan':'cho_xac_nhan',dep:NB.dep,src:NB.src};
+  BOOK.push(b);
+  if(NB.dep>0) DEPOS.push({cust:cid,amt:NB.dep,status:'dang_giu',booking:b.id});
+  const r=R(NB.room);
+  if(r.status==='trong'&&sameDay(tin,NOW)) r.status='da_dat';
+  closeSheet(); render();
+  toast(`Đã tạo DP-${b.id} · phòng ${b.room} · ${dtm(tin)}`);
+}
+function openBook(id){
+  const b=BOOK.find(x=>x.id===id), c=C(b.cust);
+  sheet('Đặt phòng DP-'+b.id,`
+    <div class="card pad inv" style="margin-bottom:14px">
+      <div class="l"><span class="d">Khách</span><b>${esc(c.n)}</b></div>
+      <div class="l"><span class="d">Điện thoại</span><b>${esc(c.p)}</b></div>
+      <div class="l"><span class="d">Phòng</span><b>${b.room}</b></div>
+      <div class="l"><span class="d">Loại thuê</span><b>${RT_LB[b.rt]}</b></div>
+      <div class="l"><span class="d">Nhận</span><b>${dtm(b.in)}</b></div>
+      <div class="l"><span class="d">Trả</span><b>${dtm(b.out)}</b></div>
+      <div class="l"><span class="d">Tiền cọc</span><b>${vnd(b.dep)}</b></div>
+      <div class="l"><span class="d">Nguồn</span><b>${b.src==='zalo'?'Zalo':b.src==='dien_thoai'?'Điện thoại':'Trực tiếp'}</b></div>
+    </div>
+    ${b.dep?`<div class="note i" style="margin-bottom:14px">Tiền cọc ${vnd(b.dep)} là
+      <b>nợ phải trả</b>, chưa tính vào doanh thu. Chỉ khi trừ vào hoá đơn mới ghi nhận.</div>`:''}
+    <div class="btns" style="margin-bottom:9px">
+      <button class="btn" onclick="closeSheet();openCheckin('${b.room}')">Chuyển sang nhận phòng</button>
+    </div>
+    <div class="btns">
+      <button class="btn sec" onclick="openZalo('xac_nhan_dat_phong',${b.cust},null,${b.id})">Gửi Zalo</button>
+      <button class="btn sec" onclick="cancelBook(${b.id})">Huỷ đặt</button></div>`);
+}
+function cancelBook(id){
+  const b=BOOK.find(x=>x.id===id);
+  b.status='da_huy'; const r=R(b.room);
+  if(r.status==='da_dat'&&!BOOK.some(x=>x.room===b.room&&['cho_xac_nhan','da_xac_nhan'].includes(x.status)))
+    r.status='trong';
+  closeSheet(); render(); toast('Đã huỷ — phòng không còn bị giữ');
+}
+
+/* =====================================================================
+   KHACH HANG
+   ===================================================================== */
+let CQ='';
+function vCustomers(){
+  const q=CQ.toLowerCase().trim();
+  const list=CUST.filter(c=>!c.sys).filter(c=>!q||c.n.toLowerCase().includes(q)||
+    (c.p||'').includes(q)||(c.cccd||'').includes(q)||(c.pp||'').toLowerCase().includes(q));
+  let h=`<div class="wrap">
+    <input class="in" style="margin-bottom:14px" placeholder="Tìm theo tên, SĐT, CCCD…"
+      value="${esc(CQ)}" oninput="CQ=this.value" onchange="render()">
+    <div class="lst">${list.map(c=>{
+      const st=STAYS.filter(s=>s.cust===c.id);
+      const cur=st.find(s=>!s.out);
+      return `<button class="li" onclick="openCust(${c.id})">
+        <span class="av">${initials(c.n)}</span>
+        <span style="flex:1;min-width:0"><span class="tt">${esc(c.n)}</span>
+          <span class="ds">${esc(c.p||'chưa có SĐT')} · ${st.length} lần ở
+            ${c.cat==='nuoc_ngoai'?' · <b>nước ngoài</b>':''}</span></span>
+        <span class="rt">${cur?`<span class="ch g">${cur.room}</span>`:
+          (c.doc?'<span class="ch b">có CCCD</span>':'<span class="ch y">thiếu CCCD</span>')}</span>
+      </button>`}).join('')||`<div class="ghost">Không tìm thấy khách nào.</div>`}</div>
+    <div class="xs muted" style="margin-top:12px">
+      Dữ liệu CCCD nằm ở bảng riêng với quyền riêng. Nhân viên thấy tên và SĐT để làm việc;
+      số giấy tờ chỉ mở cho người được cấp quyền, và mỗi lần xem đều ghi nhật ký.</div>
+  </div>`;
+  return h;
+}
+function openCust(id){
+  const c=C(id);
+  const st=STAYS.filter(s=>s.cust===id).sort((a,b)=>b.in-a.in);
+  const canSee=isOwner()||true; /* demo: le tan duoc cap quyen xem giay to */
+  let h=`<div class="row gap" style="margin-bottom:13px">
+    <span class="ch ${c.cat==='viet_nam'?'b':'y'}">${c.cat==='viet_nam'?'Công dân VN':'Người nước ngoài'}</span>
+    <span class="ch">${st.length} lần ở</span>
+    ${c.doc?'<span class="ch g">đã có ảnh CCCD</span>':'<span class="ch y">chưa có ảnh</span>'}</div>`;
+
+  h+=`<div class="card pad inv" style="margin-bottom:14px">
+    <div class="l"><span class="d">Họ tên</span><b>${esc(c.n)}</b></div>
+    <div class="l"><span class="d">Điện thoại</span><b>${esc(c.p||'—')}</b></div>
+    ${c.cat==='viet_nam'
+      ?`<div class="l"><span class="d">Số CCCD</span>
+          <b><span id="idv">${c.cccd?mask(c.cccd):'—'}</span>
+          ${c.cccd?`<button class="xs" style="color:var(--jade);margin-left:7px;font-weight:600"
+            onclick="revealId(${id})">xem</button>`:''}</b></div>`
+      :`<div class="l"><span class="d">Hộ chiếu</span>
+          <b><span id="idv">${c.pp?mask(c.pp):'—'}</span>
+          ${c.pp?`<button class="xs" style="color:var(--jade);margin-left:7px;font-weight:600"
+            onclick="revealId(${id})">xem</button>`:''}</b></div>
+        <div class="l"><span class="d">Quốc tịch</span><b>${esc(c.nat||'—')}</b></div>`}
+    <div class="l"><span class="d">Ngày sinh</span><b>${c.dob?dt(new Date(c.dob)):'—'}</b></div>
+    <div class="l"><span class="d">${c.cat==='viet_nam'?'Nơi thường trú':'Địa chỉ'}</span>
+      <b style="text-align:right;max-width:58%">${esc(c.addr||'—')}</b></div>
+  </div>`;
+
+  if(c.cat==='nuoc_ngoai') h+=`<div class="note" style="margin-bottom:14px">
+    Khách nước ngoài: thông tin hộ chiếu nhập tay, <b>không lưu ảnh hộ chiếu</b> —
+    ràng buộc này đặt ở tầng database, không chỉ ở giao diện.</div>`;
+  else h+=`<div class="card pad" style="margin-bottom:14px">
+    <div class="xs muted" style="margin-bottom:9px">ẢNH CCCD · bucket riêng tư, không bao giờ có URL công khai</div>
+    <div class="row gap">
+      ${['Mặt trước','Mặt sau'].map(side=>`<div style="flex:1;text-align:center;
+        border:1px dashed var(--line);border-radius:11px;padding:18px 8px;background:var(--line2)">
+        <div style="font-size:21px">${c.doc?'🪪':'＋'}</div>
+        <div class="xs muted" style="margin-top:5px">${side}</div>
+        <div class="xs" style="color:var(--jade);font-weight:600;margin-top:3px">
+          ${c.doc?'xem (ghi log)':'chụp ảnh'}</div></div>`).join('')}
+    </div>
+    <div class="xs muted" style="margin-top:9px">Ảnh nén còn ~100KB trước khi upload.
+      Gắn theo khách, không theo từng lần ở — khách quen không phải chụp lại.</div></div>`;
+
+  h+=`<div class="sec">Lịch sử ở</div>`;
+  h+=st.length?`<div class="lst">${st.map(s=>`<div class="li">
+      <span class="av">${rtag(s.room)}</span>
+      <span style="flex:1"><span class="tt">${s.room} · ${RT_LB[s.rt]}</span>
+        <span class="ds">${dtm(s.in)} → ${s.out?dtm(s.out):'đang ở'}</span></span>
+      ${s.out?'':'<span class="ch g">đang ở</span>'}</div>`).join('')}</div>`
+    :`<div class="ghost">Chưa có lần ở nào.</div>`;
+
+  h+=`<button class="btn sec" style="margin-top:14px"
+    onclick="openZalo('xac_nhan_nhan_phong',${id},${st[0]&&!st[0].out?st[0].id:'null'})">
+    Nhắn Zalo cho khách</button>`;
+  sheet(c.n,h);
+}
+function revealId(id){
+  const c=C(id);
+  document.getElementById('idv').textContent=c.cat==='viet_nam'?c.cccd:c.pp;
+  toast('Đã ghi nhật ký: xem số giấy tờ');
+}
+
+/* =====================================================================
+   THUE THANG
+   ===================================================================== */
+function vMonthly(){
+  let h=`<div class="wrap">`;
+  h+=CONTR.map(c=>{
+    const cu=C(c.cust), days=Math.round((c.end-NOW)/864e5);
+    const ky=`${NOW.getFullYear()}-${p2(NOW.getMonth()+1)}`;
+    return `<div class="card pad" style="margin-bottom:12px">
+      <div class="row sp" style="margin-bottom:9px">
+        <div><b>${c.room} · ${esc(cu.n)}</b>
+          <div class="xs muted">${c.code}</div></div>
+        <span class="ch ${days<=30?'y':'g'}">${days<=30?'sắp hết hạn':'hiệu lực'}</span></div>
+      <div class="inv">
+        <div class="l"><span class="d">Tiền thuê</span><b>${vnd(c.rent)}/tháng</b></div>
+        <div class="l"><span class="d">Hạn thanh toán</span><b>ngày ${c.due} mỗi tháng</b></div>
+        <div class="l"><span class="d">Cọc đang giữ</span><b>${vnd(c.dep)}</b></div>
+        <div class="l"><span class="d">Hết hạn</span><b>${dt(c.end)} · còn ${days} ngày</b></div>
+      </div>
+      <div class="inv" style="border-top:1px solid var(--line2);margin-top:9px;padding-top:4px">
+        <div class="l"><span class="d">Giá điện</span><b>${vnd0(c.e_rate)} đ/kWh</b></div>
+        <div class="l"><span class="d">Giá nước</span>
+          <b>${vnd0(c.w_rate)} đ/${c.w_mode==='khoi'?'khối':'người'}</b></div>
+        <div class="l"><span class="d">Phí khác</span><b>${vnd(c.other)}</b></div>
+      </div>
+      <div class="btns" style="margin-top:12px">
+        <button class="btn sm" onclick="openMeter(${c.id})">Chốt kỳ ${ky}</button>
+        <button class="btn sm sec" ${isOwner()?`onclick="openUtility(${c.id})"`
+          :`onclick="toast('Chỉ chủ nhà nghỉ sửa được giá')"`}>Sửa giá</button>
+      </div>
+      <button class="btn sm sec" style="width:100%;margin-top:9px"
+        onclick="openZalo('nhac_tien_thue_thang',${c.cust},null,null,${c.id})">Nhắn Zalo nhắc tiền</button>
+      </div>`;
+  }).join('');
+  h+=`<div class="note i">Phòng đang có hợp đồng tháng <b>không ai đặt được</b> —
+    hợp đồng sinh một booking phủ cả kỳ hạn, dùng chung ràng buộc chống trùng.
+    Hợp đồng <b>không bao giờ tự gia hạn</b> mà không có người duyệt.</div>`;
+  return h+`</div>`;
+}
+let MT={};
+function openMeter(id){
+  const c=CONTR.find(x=>x.id===id);
+  MT={id,e:c.e_old+Math.floor(60+Math.random()*40),w:c.w_old+Math.floor(4+Math.random()*4),ppl:2};
+  drawMeter();
+}
+function drawMeter(){
+  const c=CONTR.find(x=>x.id===MT.id), cu=C(c.cust);
+  const kwh=Math.max(0,MT.e-c.e_old), m3=Math.max(0,MT.w-c.w_old);
+  const eAmt=kwh*c.e_rate, wAmt=c.w_mode==='khoi'?m3*c.w_rate:MT.ppl*c.w_rate;
+  const tot=c.rent+eAmt+wAmt+c.other;
+  const ky=`${NOW.getFullYear()}-${p2(NOW.getMonth()+1)}`;
+  sheet(`Chốt kỳ ${ky} · ${c.room}`,`
+    <div class="fld"><label>Chỉ số điện mới (cũ: ${c.e_old} kWh)</label>
+      <input class="in num" inputmode="numeric" value="${MT.e}"
+        oninput="MT.e=parseInt(this.value)||0" onchange="drawMeter()"></div>
+    <div class="fld"><label>Chỉ số nước mới (cũ: ${c.w_old} khối)</label>
+      <input class="in num" inputmode="numeric" value="${MT.w}"
+        oninput="MT.w=parseInt(this.value)||0" onchange="drawMeter()"></div>
+    <div class="card pad inv" style="margin:14px 0">
+      <div class="l"><span class="d">Tiền thuê tháng</span><span class="num">${vnd(c.rent)}</span></div>
+      <div class="l"><span class="d">Điện<span class="q">${c.e_old} → ${MT.e} = ${kwh} kWh × ${vnd0(c.e_rate)}</span></span>
+        <span class="num">${vnd(eAmt)}</span></div>
+      <div class="l"><span class="d">Nước<span class="q">${c.w_old} → ${MT.w} = ${m3} khối × ${vnd0(c.w_rate)}</span></span>
+        <span class="num">${vnd(wAmt)}</span></div>
+      <div class="l"><span class="d">Phí khác (rác, net, gửi xe)</span><span class="num">${vnd(c.other)}</span></div>
+      <div class="l tot"><span class="d">Tổng kỳ này</span><span class="num">${vnd(tot)}</span></div>
+    </div>
+    <button class="btn" ${MT.e>=c.e_old&&MT.w>=c.w_old?'':'disabled'}
+      onclick="doMeter(${tot},${MT.e},${MT.w})">Chốt hoá đơn</button>
+    ${MT.e<c.e_old||MT.w<c.w_old?`<div class="note d" style="margin-top:11px">
+      Chỉ số mới không được nhỏ hơn chỉ số cũ — chặn bằng CHECK constraint.</div>`:''}
+    <div class="xs muted" style="text-align:center;margin-top:10px">
+      Mỗi hợp đồng chỉ một hoá đơn hiệu lực cho một kỳ — unique index chặn chốt trùng.</div>`);
+}
+function doMeter(tot,e,w){
+  const c=CONTR.find(x=>x.id===MT.id);
+  const iv={id:++SEQ.inv,day:new Date(NOW),sub:tot,disc:0,total:tot,paid:0,
+            rt:'thang',tp:R(c.room).room_type,drink:0};
+  INV.push(iv); c.e_old=e; c.w_old=w;
+  closeSheet(); render();
+  toast(`Đã chốt HD-${iv.id} · ${vnd(tot)} · chờ thu`);
+}
+/* =====================================================================
+   THU CHI
+   ===================================================================== */
+const EX_LB={dien:'Điện',nuoc:'Nước',internet:'Internet',luong:'Lương',ve_sinh:'Vệ sinh',
+  giat_ui:'Giặt ủi',bao_tri:'Bảo trì',vat_tu:'Vật tư',sua_chua:'Sửa chữa',
+  thue_phi:'Thuế & phí',nhap_do_uong:'Nhập đồ uống',khac:'Khác'};
+function vFinance(){
+  const debts=INV.filter(i=>i.total>i.paid).sort((a,b)=>a.day-b.day);
+  const todayExp=EXP.filter(e=>sameDay(e.day,NOW));
+  let h=`<div class="wrap">
+    <div class="tiles">
+      ${isOwner()?`<div class="tile acc"><div class="lb">Thực thu hôm nay</div>
+        <div class="vl sm num">${vnd(colOn(NOW))}</div></div>`:''}
+      <div class="tile"><div class="lb">Chi hôm nay</div>
+        <div class="vl sm num">${vnd(expOn(NOW))}</div></div>
+      ${isOwner()?`<div class="tile"><div class="lb">Công nợ phải thu</div>
+        <div class="vl sm num">${vnd(debtTotal())}</div>
+        <div class="sub">${debts.length} hoá đơn</div></div>
+      <div class="tile"><div class="lb">Cọc đang giữ</div>
+        <div class="vl sm num">${vnd(deposHeld())}</div></div>`:''}
+    </div>`;
+
+  h+=`<button class="btn" style="margin:16px 0" onclick="openExpense()">Ghi chi phí</button>`;
+
+  if(isOwner()&&debts.length){
+    h+=`<div class="sec">Công nợ chưa thu</div><div class="lst">${debts.slice(0,8).map(i=>`
+      <button class="li" onclick="toast('Demo: mở hoá đơn HD-${i.id} để thu tiếp')">
+        <span class="av">₫</span>
+        <span style="flex:1"><span class="tt">HD-${i.id}</span>
+          <span class="ds">${dt(i.day)} · ${RT_LB[i.rt]} · đã thu ${vnd(i.paid)}</span></span>
+        <span class="rt"><b class="num" style="color:var(--danger)">${vnd(i.total-i.paid)}</b>
+          <span class="xs muted" style="display:block">${Math.round((NOW-i.day)/864e5)} ngày</span></span>
+      </button>`).join('')}</div>`;
+  }
+
+  h+=`<div class="sec">Chi phí hôm nay</div>`;
+  h+=todayExp.length?`<div class="lst">${todayExp.map(e=>`<div class="li">
+      <span class="av">${e.cat==='luong'?'👤':e.cat==='dien'?'⚡':e.cat==='nuoc'?'💧':'🧰'}</span>
+      <span style="flex:1"><span class="tt">${EX_LB[e.cat]||e.cat}</span>
+        <span class="ds">${esc(e.desc)}</span></span>
+      <b class="num">${vnd(e.amt)}</b></div>`).join('')}</div>`
+    :`<div class="ghost">Chưa ghi chi phí nào hôm nay.</div>`;
+
+  if(!isOwner()) h+=`<div class="note i" style="margin-top:16px">
+    Nhân viên chỉ thấy phiếu chi do mình tạo, và không thấy công nợ tổng hay doanh thu.</div>`;
+  return h+`</div>`;
+}
+let EXF={};
+function openExpense(){
+  EXF={cat:'vat_tu',desc:'',amt:0,method:'tien_mat'};
+  drawExpense();
+}
+function drawExpense(){
+  sheet('Ghi chi phí',`
+    <div class="fld"><label>Hạng mục</label>
+      <select class="in" onchange="EXF.cat=this.value">
+        ${Object.entries(EX_LB).map(([k,v])=>
+          `<option value="${k}" ${EXF.cat===k?'selected':''}>${v}</option>`).join('')}
+      </select></div>
+    <div class="fld"><label>Diễn giải</label>
+      <input class="in" placeholder="VD: mua nước rửa, trả tiền điện…"
+        value="${esc(EXF.desc)}" oninput="EXF.desc=this.value"></div>
+    <div class="fld"><label>Số tiền (đồng)</label>
+      <input class="in num" inputmode="numeric" placeholder="0"
+        oninput="EXF.amt=parseInt(this.value.replace(/\\D/g,''))||0" onchange="drawExpense()"></div>
+    <div class="fld"><label>Hình thức</label><div class="seg">
+      ${[['tien_mat','Tiền mặt'],['chuyen_khoan','Chuyển khoản']].map(([k,l])=>
+        `<button class="${EXF.method===k?'on':''}" onclick="EXF.method='${k}';drawExpense()">${l}</button>`).join('')}
+    </div></div>
+    <div class="card pad" style="margin-bottom:14px">
+      <div class="xs muted">Ảnh chứng từ (bucket riêng tư)</div>
+      <div style="border:1px dashed var(--line);border-radius:11px;padding:18px;text-align:center;
+        background:var(--line2);margin-top:8px">
+        <div style="font-size:21px">＋</div>
+        <div class="xs muted" style="margin-top:4px">chụp hoặc chọn ảnh</div></div></div>
+    <button class="btn" ${EXF.amt>0&&EXF.desc.trim()?'':'disabled'} onclick="doExpense()">
+      Lưu ${EXF.amt?vnd(EXF.amt):''}</button>`);
+}
+function doExpense(){
+  EXP.push({day:new Date(NOW),cat:EXF.cat,desc:EXF.desc.trim(),amt:EXF.amt});
+  closeSheet(); render(); toast('Đã ghi chi phí '+vnd(EXF.amt));
+}
+
+/* =====================================================================
+   MINI-BAR (ton kho)
+   ===================================================================== */
+/* ---------- anh san pham (tu chup/chon tren may, luu duoi 240px) ---------- */
+(function(){try{const m=JSON.parse(localStorage.getItem('mhp_pimg')||'{}');
+  PROD.forEach(p=>{if(m[p.id])p.img=m[p.id];});}catch(e){}})();
+function savePimg(){try{const m={};PROD.forEach(p=>{if(p.img)m[p.id]=p.img;});
+  localStorage.setItem('mhp_pimg',JSON.stringify(m));}catch(e){toast('Bộ nhớ trình duyệt đầy — ảnh chưa được lưu lại');}}
+function pimg(p,cls,badge){
+  const inner=p.img?`<img src="${p.img}" alt="${esc(p.n)}">`:(CAT_IC[p.cat]||'📦');
+  return `<span class="pim ${cls||''}">${inner}${badge!=null?`<b>${badge}</b>`:''}</span>`;
+}
+function pickPhoto(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  if(!/^image\//.test(f.type)) return toast('Chọn file ảnh (JPG, PNG)');
+  const rd=new FileReader();
+  rd.onload=()=>{const im=new Image();
+    im.onload=()=>{
+      const M=240,k=Math.min(1,M/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+      g.drawImage(im,0,0,c.width,c.height);
+      PF.img=c.toDataURL('image/jpeg',0.8); drawProduct();
+    };
+    im.onerror=()=>toast('Không đọc được ảnh này');
+    im.src=rd.result;};
+  rd.readAsDataURL(f);
+}
+function vMinibar(){
+  const val=PROD.reduce((t,p)=>t+p.stock*p.buy,0);
+  const sold=ORD.flatMap(o=>o.status==='da_xac_nhan'?o.items:[]);
+  const rev=ORD.filter(o=>o.status==='da_xac_nhan').reduce((t,o)=>t+ordTotal(o),0);
+  const cost=sold.reduce((t,i)=>t+itemCost(i)*i.q,0);
+  let h=`<div class="wrap">
+    <div class="tiles">
+      <div class="tile"><div class="lb">Giá trị tồn kho</div><div class="vl sm num">${vnd(val)}</div></div>
+      <div class="tile ${lowStock().length?'bad':''}"><div class="lb">Sắp hết hàng</div>
+        <div class="vl num">${lowStock().length}</div></div>
+      ${isOwner()?`<div class="tile"><div class="lb">Doanh thu đồ uống</div>
+        <div class="vl sm num">${vnd(rev)}</div></div>
+      <div class="tile acc"><div class="lb">Lãi gộp</div>
+        <div class="vl sm num">${vnd(rev-cost)}</div>
+        <div class="sub">${rev?Math.round((rev-cost)/rev*100):0}% doanh thu</div></div>`:''}
+    </div>
+
+    <button class="btn" style="margin:16px 0" onclick="openOrderPick()">Bán đồ uống cho phòng</button>
+
+    <div class="row sp" style="margin:22px 0 10px">
+      <span class="sec" style="margin:0">Danh mục & giá</span>
+      ${isOwner()?`<button class="btn sm" onclick="openProduct(null)">+ Thêm mặt hàng</button>`:''}
+    </div>
+    <div class="lst">${PROD.map(p=>`
+      <button class="li" ${isOwner()?`onclick="openProduct(${p.id})"`
+        :`onclick="toast('Chỉ chủ nhà nghỉ sửa được giá và danh mục')"`}
+        style="${p.act?'':'opacity:.55'}">
+        ${pimg(p,p.stock<=p.min&&p.act?'low':'',p.stock)}
+        <span style="flex:1;min-width:0">
+          <span class="tt">${esc(p.n)} ${p.act?'':'<span class="ch n">ngừng bán</span>'}</span>
+          <span class="ds">${CAT_LB[p.cat]} · bán <b>${vnd0(p.sell)} đ</b>/${un(p.u)}${
+            isOwner()?` · nhập ${vnd0(p.buy)} đ`:''}
+            ${p.sell>p.buy?` · lãi ${Math.round((p.sell-p.buy)/p.sell*100)}%`:''}</span></span>
+        <span class="rt">${p.stock<=p.min&&p.act?'<span class="ch r">sắp hết</span>':''}
+          ${isOwner()?'<span class="muted" style="display:block;margin-top:2px">sửa ›</span>':''}</span>
+      </button>`).join('')}</div>`;
+
+  if(isOwner()) h+=`<div class="xs muted" style="margin-top:9px">
+    Bấm vào mặt hàng để sửa tên, giá bán, giá nhập, tồn tối thiểu — hoặc cho ngừng bán.
+    Giá bán đã dùng trong đơn cũ <b>không bị thay đổi</b>: mỗi dòng đơn lưu giá tại thời điểm bán.</div>`;
+  else h+=`<div class="note i" style="margin-top:14px">
+    Nhân viên bán hàng và thấy tồn kho, nhưng <b>không</b> nhập kho, sửa giá,
+    thêm hay xoá mặt hàng.</div>`;
+  return h+`</div>`;
+}
+function openOrderPick(){
+  const avail=ROOMS.filter(r=>r.status!=='bao_tri');
+  sheet('Chọn phòng',`<div class="lst">${avail.map(r=>{
+    const s=stayOf(r.code), c=s?C(s.cust):null;
+    return `<button class="li" onclick="closeSheet();openOrder('${r.code}')">
+      <span class="av">${rtag(r.code)}</span>
+      <span style="flex:1"><span class="tt">${r.code}</span>
+        <span class="ds">${c?esc(c.n):ST_LB[r.status]}</span></span>
+      <span class="muted">›</span></button>`}).join('')}</div>`);
+}
+let PF={};
+function openProduct(id){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ sửa được giá và danh mục');
+  const p=id?P(id):null;
+  PF=p?{...p,isNew:false,confirmDel:false}
+       :{id:null,n:'',cat:'nuoc_ngot',u:'chai',buy:0,sell:0,stock:0,min:12,act:true,
+         img:'',isNew:true,confirmDel:false};
+  drawProduct();
+}
+function drawProduct(){
+  const lai=PF.sell-PF.buy;
+  const pct=PF.sell>0?Math.round(lai/PF.sell*100):0;
+  const used=PF.id?ORD.some(o=>o.items.some(i=>i.p===PF.id)):false;
+  sheet(PF.isNew?'Thêm mặt hàng':'Sửa '+PF.n,`
+    <div class="fld"><label>Ảnh thực tế</label>
+      <div class="row gap" style="gap:14px;align-items:center">
+        ${pimg(PF,'pbig')}
+        <div style="flex:1">
+          <label class="btn sm sec" style="display:inline-block;cursor:pointer">
+            ${PF.img?'Đổi ảnh':'Chụp / chọn ảnh'}
+            <input type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>
+          ${PF.img?`<button class="btn sm sec" style="margin-left:6px;color:var(--danger)"
+            onclick="PF.img='';drawProduct()">Xoá ảnh</button>`:''}
+          <div class="xs muted" style="margin-top:7px">Chụp chai/lon thật bằng điện thoại.
+            Ảnh tự thu nhỏ còn 240px cho nhẹ.</div></div></div></div>
+    <div class="fld"><label>Tên mặt hàng</label>
+      <input class="in" value="${esc(PF.n)}" placeholder="VD: Nước suối 500ml"
+        oninput="PF.n=this.value"></div>
+
+    <div class="fld"><label>Nhóm</label>
+      <select class="in" onchange="PF.cat=this.value;drawProduct()">
+        ${Object.entries(CAT_LB).map(([k,v])=>
+          `<option value="${k}" ${PF.cat===k?'selected':''}>${CAT_IC[k]} ${v}</option>`).join('')}
+      </select></div>
+
+    <div class="fld"><label>Đơn vị</label><div class="seg">
+      ${Object.entries(UN_LB).map(([k,v])=>`<button class="${PF.u===k?'on':''}"
+        onclick="PF.u='${k}';drawProduct()">${v}</button>`).join('')}
+    </div></div>
+
+    <div class="fld"><label>Giá bán (đồng)</label>
+      <input class="in num" inputmode="numeric" value="${PF.sell||''}" placeholder="0"
+        oninput="PF.sell=parseInt(this.value.replace(/\D/g,''))||0" onchange="drawProduct()"></div>
+
+    <div class="fld"><label>Giá nhập (đồng)</label>
+      <input class="in num" inputmode="numeric" value="${PF.buy||''}" placeholder="0"
+        oninput="PF.buy=parseInt(this.value.replace(/\D/g,''))||0" onchange="drawProduct()"></div>
+
+    <div class="card pad inv" style="margin:0 0 14px">
+      <div class="l"><span class="d">Lãi gộp mỗi ${un(PF.u)}</span>
+        <b class="num" style="color:${lai>0?'var(--jade)':lai<0?'var(--danger)':'var(--ink3)'}">
+          ${vnd(lai)}${PF.sell?` · ${pct}%`:''}</b></div>
+      ${PF.sell>0&&PF.buy>=PF.sell?`<div class="l"><span class="d" style="color:var(--danger)">
+        Giá bán không cao hơn giá nhập — bán là lỗ</span><span></span></div>`:''}
+    </div>
+
+    <div class="fld"><label>Tồn kho tối thiểu (cảnh báo khi xuống dưới mức này)</label>
+      <input class="in num" inputmode="numeric" value="${PF.min}"
+        oninput="PF.min=parseInt(this.value.replace(/\D/g,''))||0"></div>
+
+    ${PF.isNew?`<div class="fld"><label>Tồn kho ban đầu</label>
+      <input class="in num" inputmode="numeric" value="${PF.stock||''}" placeholder="0"
+        oninput="PF.stock=parseInt(this.value.replace(/\D/g,''))||0"></div>`
+    :`<div class="card pad inv" style="margin-bottom:14px">
+      <div class="l"><span class="d">Tồn kho hiện tại</span><b>${PF.stock} ${un(PF.u)}</b></div>
+      <div class="xs muted" style="padding-top:7px">Tồn kho chỉ đổi qua nhập kho, bán hàng,
+        báo hỏng hoặc kiểm kê — không sửa trực tiếp ở đây.</div></div>`}
+
+    ${PF.isNew?'':`<label class="row gap card pad" style="margin-bottom:14px">
+      <input type="checkbox" ${PF.act?'checked':''} onchange="PF.act=this.checked;drawProduct()">
+      <span style="flex:1"><b class="small">Còn bán</b>
+        <span class="xs muted" style="display:block">Bỏ chọn thì mặt hàng không hiện khi bán,
+          nhưng lịch sử bán và báo cáo vẫn giữ nguyên.</span></span></label>`}
+
+    ${used?`<div class="note i" style="margin-bottom:14px">Mặt hàng này đã có trong đơn bán.
+      Sửa giá <b>chỉ áp dụng cho đơn mới</b> — đơn cũ giữ giá tại thời điểm bán.</div>`:''}
+
+    <button class="btn" ${PF.n.trim()&&PF.sell>0?'':'disabled'} onclick="saveProduct()">
+      ${PF.isNew?'Thêm mặt hàng':'Lưu thay đổi'}</button>
+    ${PF.n.trim()&&PF.sell<=0?'<div class="xs muted" style="text-align:center;margin-top:9px">Phải có giá bán mới lưu được — hệ thống không tự bịa giá</div>':''}
+    ${PF.isNew?'':`<button class="btn sec" style="margin-top:9px" onclick="openStock(${PF.id})">Nhập kho</button>`}
+
+    ${PF.isNew?'':`<div style="border-top:1px solid var(--line);margin:20px 0 14px"></div>
+      <div class="sec" style="margin:0 0 9px">Loại bỏ khỏi danh mục</div>
+      ${used
+        ? `<div class="note" style="margin-bottom:11px">
+             <b>Không xoá được mặt hàng đã từng bán.</b> Xoá đi thì các đơn và hoá đơn cũ
+             sẽ mất tên mặt hàng, báo cáo lãi gộp cũng sai theo. Trong database thật,
+             khoá ngoại từ dòng đơn bán chặn việc này.<br><br>
+             Hãy bỏ chọn <b>“Còn bán”</b> ở trên: mặt hàng không hiện khi bán nữa,
+             nhưng lịch sử vẫn nguyên.</div>
+           <button class="btn sec" disabled>Xoá khỏi danh mục</button>`
+        : PF.confirmDel
+          ? `<div class="note d" style="margin-bottom:11px">
+               Xoá <b>${esc(PF.n)}</b> khỏi danh mục?
+               ${PF.stock>0?`Mặt hàng còn tồn <b>${PF.stock} ${un(PF.u)}</b> — số tồn này sẽ bị bỏ luôn.`:''}
+               Không hoàn lại được.</div>
+             <div class="btns">
+               <button class="btn sec" onclick="PF.confirmDel=false;drawProduct()">Thôi</button>
+               <button class="btn dgr" onclick="delProduct()">Xoá hẳn</button></div>`
+          : `<div class="xs muted" style="margin-bottom:9px">
+               Mặt hàng này chưa phát sinh đơn bán nào nên xoá được.</div>
+             <button class="btn sec" style="color:var(--danger)"
+               onclick="PF.confirmDel=true;drawProduct()">Xoá khỏi danh mục</button>`}`}`);
+}
+function saveProduct(){
+  if(!PF.n.trim()) return toast('Nhập tên mặt hàng');
+  if(PF.sell<=0) return toast('Phải nhập giá bán');
+  if(PF.isNew){
+    const id=Math.max(...PROD.map(x=>x.id))+1;
+    PROD.push({id,n:PF.n.trim(),cat:PF.cat,u:PF.u,buy:PF.buy,sell:PF.sell,
+               stock:PF.stock||0,min:PF.min,act:true,img:PF.img||''});
+    savePimg();
+    closeSheet(); render(); toast('Đã thêm '+PF.n.trim());
+  }else{
+    const p=P(PF.id);
+    const old=p.sell;
+    Object.assign(p,{n:PF.n.trim(),cat:PF.cat,u:PF.u,buy:PF.buy,sell:PF.sell,
+                     min:PF.min,act:PF.act,img:PF.img||''});
+    savePimg();
+    closeSheet(); render();
+    toast(old!==p.sell?`Đã đổi giá bán: ${vnd0(old)} → ${vnd0(p.sell)} đ`:'Đã lưu thay đổi');
+  }
+}
+
+function delProduct(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ xoá được mặt hàng');
+  const p=P(PF.id);
+  if(!p) return toast('Mặt hàng không còn tồn tại');
+  // Giong rang buoc khoa ngoai trong database: da ban thi khong xoa
+  if(ORD.some(o=>o.items.some(i=>i.p===p.id)))
+    return toast('Mặt hàng đã từng bán — hãy cho ngừng bán thay vì xoá');
+  const i=PROD.findIndex(x=>x.id===p.id);
+  PROD.splice(i,1);
+  closeSheet(); render();
+  toast('Đã xoá ' + p.n + ' khỏi danh mục');
+}
+
+let STK={};
+function openStock(id){ STK={id,q:24,cost:P(id).buy,exp:true}; drawStock(); }
+function drawStock(){
+  const p=P(STK.id);
+  sheet('Nhập kho · '+p.n,`
+    <div class="card pad inv" style="margin-bottom:14px">
+      <div class="l"><span class="d">Tồn hiện tại</span><b>${p.stock} ${un(p.u)}</b></div>
+      <div class="l"><span class="d">Tồn tối thiểu</span><b>${p.min} ${un(p.u)}</b></div></div>
+    <div class="fld"><label>Số lượng nhập</label>
+      <div class="seg">${[12,24,48,96].map(n=>`<button class="${STK.q===n?'on':''}"
+        onclick="STK.q=${n};drawStock()">${n}</button>`).join('')}</div></div>
+    <div class="fld"><label>Giá nhập mỗi ${un(p.u)} (đồng)</label>
+      <input class="in num" inputmode="numeric" value="${STK.cost}"
+        oninput="STK.cost=parseInt(this.value.replace(/\\D/g,''))||0" onchange="drawStock()"></div>
+    <label class="row gap card pad" style="margin-bottom:14px">
+      <input type="checkbox" ${STK.exp?'checked':''} onchange="STK.exp=this.checked">
+      <span class="small">Ghi luôn một phiếu chi phí nhập hàng ${vnd(STK.q*STK.cost)}</span></label>
+    <button class="btn" onclick="doStock()">Nhập ${STK.q} ${un(p.u)} · ${vnd(STK.q*STK.cost)}</button>`);
+}
+function doStock(){
+  const p=P(STK.id);
+  p.stock+=STK.q; p.buy=STK.cost;
+  if(STK.exp) EXP.push({day:new Date(NOW),cat:'nhap_do_uong',
+    desc:`Nhập ${STK.q} ${un(p.u)} ${p.n}`,amt:STK.q*STK.cost});
+  closeSheet(); render(); toast(`Đã nhập · tồn ${p.n}: ${p.stock}`);
+}
+
+/* =====================================================================
+   BAO CAO  (chi chu)
+   ===================================================================== */
+function vReports(){
+  const days=[...Array(7)].map((_,i)=>new Date(NOW-D(6-i)));
+  const vals=days.map(d=>revOn(d));
+  const mx=Math.max(...vals,1);
+  const byKind=[['Phòng',.72],['Đồ uống',.09],['Điện nước',.14],['Dịch vụ',.05]];
+  const totM=revMonth();
+  const occ=days.map(d=>{
+    const n=ROOMS.filter(r=>['dang_thue'].includes(r.status)).length;
+    return Math.min(100,Math.round((n+Math.floor(Math.random()*4))/16*100));
+  });
+  const expBy={};
+  EXP.filter(e=>sameMonth(e.day,NOW)).forEach(e=>expBy[e.cat]=(expBy[e.cat]||0)+e.amt);
+
+  let h=`<div class="wrap">
+    <div class="sec">Doanh thu 7 ngày</div>
+    <div class="card pad">
+      <div class="row" style="align-items:flex-end;gap:7px;height:116px">
+        ${vals.map((v,i)=>`<div style="flex:1;text-align:center">
+          <div style="height:${Math.max(4,Math.round(v/mx*88))}px;background:var(--jade);
+            border-radius:5px 5px 2px 2px;opacity:${i===6?1:.78}"></div>
+          <div class="xs muted" style="margin-top:5px">${p2(days[i].getDate())}/${p2(days[i].getMonth()+1)}</div>
+        </div>`).join('')}
+      </div>
+      <div class="xs muted" style="margin-top:9px">Cao nhất ${vnd(mx)} · hôm nay ${vnd(vals[6])}</div>
+    </div>
+
+    <div class="sec">Doanh thu theo nhóm · tháng này</div>
+    <div class="card pad">${byKind.map(([k,r])=>`
+      <div style="margin-bottom:11px">
+        <div class="row sp xs" style="margin-bottom:4px">
+          <span>${k}</span><b class="num">${vnd(Math.round(totM*r))}</b></div>
+        <div class="bar2"><i style="width:${Math.round(r*100)}%"></i></div></div>`).join('')}
+      <div class="xs muted">Doanh thu phòng và doanh thu đồ uống tách riêng, không cộng lẫn.</div>
+    </div>
+
+    <div class="sec">Công suất phòng 7 ngày</div>
+    <div class="card pad">
+      <div class="row" style="align-items:flex-end;gap:7px;height:92px">
+        ${occ.map((v,i)=>`<div style="flex:1;text-align:center">
+          <div style="height:${Math.max(4,Math.round(v/100*64))}px;
+            background:${v>=70?'var(--jade)':v>=40?'var(--warn)':'var(--s-vs)'};
+            border-radius:5px 5px 2px 2px"></div>
+          <div class="xs muted" style="margin-top:4px">${v}%</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="sec">Chi phí tháng theo hạng mục</div>
+    <div class="card pad"><table class="tbl">
+      <tr><th>Hạng mục</th><th>Số tiền</th></tr>
+      ${Object.entries(expBy).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+        `<tr><td>${EX_LB[k]||k}</td><td>${vnd(v)}</td></tr>`).join('')}
+      <tr><td><b>Tổng chi</b></td><td><b>${vnd(expMonth())}</b></td></tr>
+    </table></div>
+
+    <div class="sec">Kết quả hoạt động</div>
+    <div class="card pad inv">
+      <div class="l"><span class="d">Doanh thu ghi nhận</span><b class="num">${vnd(revMonth())}</b></div>
+      <div class="l"><span class="d">Thực thu</span><b class="num">${vnd(colMonth())}</b></div>
+      <div class="l"><span class="d">Chi phí</span><b class="num">${vnd(expMonth())}</b></div>
+      <div class="l tot"><span class="d">Kết quả</span>
+        <span class="num" style="color:${revMonth()-expMonth()>=0?'var(--jade)':'var(--danger)'}">
+          ${vnd(revMonth()-expMonth())}</span></div>
+    </div>
+    <div class="xs muted" style="margin-top:9px">
+      Doanh thu ghi nhận ≠ thực thu. Tiền cọc đang giữ (${vnd(deposHeld())}) là
+      <b>nợ phải trả</b>, không nằm trong doanh thu.</div>
+
+    <div class="btns" style="margin-top:16px">
+      <button class="btn sec" onclick="toast('Bản thật: xuất Excel ngay trên máy, không tốn server')">Xuất Excel</button>
+      <button class="btn sec" onclick="toast('Bản thật: xuất PDF để in')">Xuất PDF</button></div>
+  </div>`;
+  return h;
+}
+/* =====================================================================
+   CAI DAT
+   ===================================================================== */
+const FLD={
+  gia_gio_dau:['Giá giờ đầu','money'], gia_gio_tiep:['Giá mỗi giờ tiếp theo','money'],
+  so_gio_toi_thieu:['Số giờ tối thiểu','num'], buoc_tinh_phut:['Bước tính tiền','step'],
+  an_han_phut:['Ân hạn (phút)','num'], phu_thu_qua_gio:['Phụ thu quá giờ dự kiến','money'],
+  gia:['Giá','money'], gio_bat_dau:['Giờ bắt đầu','time'], gio_ket_thuc:['Giờ kết thúc','time'],
+  cho_tre_phut:['Cho trễ (phút)','num'], phu_thu_tre_moi_gio:['Phụ thu trễ mỗi giờ','money'],
+  quy_tac_vuot:['Khi vượt giờ trả','rule'],
+  gio_nhan:['Giờ nhận phòng','time'], gio_tra:['Giờ trả phòng','time'],
+  phi_tra_tre_moi_gio:['Phí trả trễ mỗi giờ','money'],
+  chinh_sach_tra_som:['Khách trả sớm','early'],
+  gia_moi_ngay:['Giá mỗi ngày','money'], so_ngay_toi_thieu:['Số ngày tối thiểu','num'],
+  bac_giam_gia:['Bậc giảm giá','tiers'],
+  ngay_den_han:['Ngày đến hạn mỗi tháng','num'], so_thang_coc:['Số tháng cọc','num'],
+  phi_tre_han_moi_ngay:['Phí trễ hạn mỗi ngày','money'],
+  tu_dong_gia_han:['Tự động gia hạn','bool']
+};
+let PE={tp:'doi',rt:'dem'};
+function vSettings(){
+  const pct=Math.round(SET.storage_used/SET.storage_quota*100);
+  const bdays=Math.round((NOW-SET.last_backup)/864e5);
+  return `<div class="wrap">
+    <div class="sec">Bảng giá</div>
+    <div class="card pad">
+      <div class="fld"><label>Loại phòng</label><div class="seg">
+        ${[['doi','Phòng đôi'],['don','Phòng đơn']].map(([k,l])=>
+          `<button class="${PE.tp===k?'on':''}" onclick="PE.tp='${k}';render()">${l}</button>`).join('')}
+      </div></div>
+      <div class="fld"><label>Loại thuê</label><div class="seg">
+        ${Object.keys(RT_LB).map(k=>`<button class="${PE.rt===k?'on':''}"
+          onclick="PE.rt='${k}';render()">${RT_LB[k]}</button>`).join('')}
+      </div></div>
+      <div style="border-top:1px solid var(--line2);padding-top:13px">
+      ${PE.rt==='ngay'?`<div class="note i" style="margin-bottom:13px"><b>Giờ bắt đầu</b> = giờ nhận phòng thực tế. <b>Giờ kết thúc</b> do nhân viên nhập khi nhận phòng. Khách trả quá giờ kết thúc (sau thời gian cho trễ) thì tính phí trả trễ theo giờ.</div>`:''}
+      ${Object.entries(RATES[PE.tp][PE.rt]).map(([k,v])=>{
+        const [lb,ty]=FLD[k]||[k,'num'];
+        if(ty==='tiers') return `<div class="fld"><label>${lb}</label>
+          <div class="xs muted">${(v||[]).map(t=>`từ ${t.tu_ngay} ngày: giảm ${t.giam_phan_tram}%`).join(' · ')||'chưa có'}</div></div>`;
+        if(ty==='bool') return `<label class="row gap" style="margin-bottom:13px">
+          <input type="checkbox" ${v?'checked':''} onchange="setRate('${k}',this.checked)">
+          <span class="small">${lb}</span></label>`;
+        if(ty==='time') return `<div class="fld"><label>${lb}</label>
+          <input class="in" type="time" value="${v}" onchange="setRate('${k}',this.value)"></div>`;
+        if(ty==='step') return `<div class="fld"><label>${lb}</label><div class="seg">
+          ${[15,30,60].map(n=>`<button class="${v===n?'on':''}"
+            onclick="setRate('${k}',${n})">${n} phút</button>`).join('')}</div></div>`;
+        if(ty==='rule') return `<div class="fld"><label>${lb}</label><div class="seg">
+          <button class="${v==='phu_thu_gio'?'on':''}" onclick="setRate('${k}','phu_thu_gio')">Phụ thu theo giờ</button>
+          <button class="${v==='chuyen_sang_ngay'?'on':''}" onclick="setRate('${k}','chuyen_sang_ngay')">Tính thêm đêm</button>
+        </div></div>`;
+        if(ty==='early') return `<div class="fld"><label>${lb}</label><div class="seg">
+          <button class="${v==='khong_hoan'?'on':''}" onclick="setRate('${k}','khong_hoan')">Không hoàn tiền</button>
+          <button class="${v==='hoan_theo_ngay'?'on':''}" onclick="setRate('${k}','hoan_theo_ngay')">Tính theo ngày thực</button>
+        </div></div>`;
+        return `<div class="fld"><label>${lb}${ty==='money'?' (đồng)':''}</label>
+          <input class="in num" inputmode="numeric" value="${v}"
+            onchange="setRate('${k}',parseInt(this.value.replace(/\\D/g,''))||0)"></div>`;
+      }).join('')}
+      </div>
+      <div class="note i">Sửa ở đây rồi thử lại Nhận phòng / Trả phòng — tiền tính lại ngay.
+        Trong bản thật, mỗi lần sửa tạo <b>một version mới</b>; hoá đơn đã chốt dùng bản giá
+        đã đóng băng nên không bao giờ bị thay đổi.</div>
+      <button class="btn sec" style="margin-top:12px" onclick="resetRates()">Khôi phục giá mẫu</button>
+    </div>
+
+    <div class="sec">Hạn mức giảm giá của nhân viên</div>
+    <div class="card pad inv">
+      <div class="l"><span class="d">Tối đa theo %</span><b>${SET.staff_max_discount_percent}%</b></div>
+      <div class="l"><span class="d">Tối đa theo số tiền</span><b>${vnd(SET.staff_max_discount_amount)}</b></div>
+    </div>
+    <div class="xs muted" style="margin-top:8px">Vượt hạn mức, RPC từ chối và yêu cầu chủ duyệt.</div>
+
+    <div class="sec">Khai báo lưu trú</div>
+    <div class="card pad">
+      <div class="fld" style="margin-bottom:9px">
+        <label>Địa chỉ cổng khai báo của Công an</label>
+        <input class="in" id="portalUrl" value="${esc(SET.police_portal_url)}"
+          placeholder="https://..." oninput="PV=this.value;drawPortalMsg()"></div>
+      <div id="portalMsg"></div>
+      <div class="btns" style="margin-top:11px">
+        <button class="btn sec" onclick="resetPortal()">Khôi phục mặc định</button>
+        <button class="btn" onclick="savePortal()">Lưu địa chỉ</button></div>
+      <div class="xs muted" style="margin-top:11px;border-top:1px solid var(--line2);padding-top:10px">
+        Cập nhật gần nhất: <b>${dt(SET.police_portal_url_at)} ${hm(SET.police_portal_url_at)}</b>
+        · ${esc(SET.police_portal_url_by)}</div>
+    </div>
+    <div class="xs muted" style="margin-top:8px">
+      Địa chỉ lưu trong cấu hình (bảng <code>settings</code>), không nằm trong mã nguồn —
+      Nhà nước đổi website thì chủ nhà nghỉ tự sửa ở đây, không cần lập trình viên.
+      Đổi địa chỉ <b>không ảnh hưởng</b> phiếu khai báo và lịch sử đã có.
+      Chỉ chủ nhà nghỉ sửa được; mỗi lần sửa đều ghi nhật ký.</div>
+
+    ${AUDIT.filter(a=>a.action==='settings.police_portal_url').length?`
+      <div class="card pad" style="margin-top:11px">
+        <div class="xs muted" style="margin-bottom:8px">NHẬT KÝ THAY ĐỔI</div>
+        ${AUDIT.filter(a=>a.action==='settings.police_portal_url').slice(0,4).map(a=>`
+          <div class="xs" style="padding:6px 0;border-bottom:1px solid var(--line2)">
+            <b>${dt(a.at)} ${hm(a.at)}</b> · ${esc(a.who)}<br>
+            <span class="muted">${esc(a.detail)}</span></div>`).join('')}
+      </div>`:''}
+
+    <div class="sec">Hạn chót khai báo lưu trú</div>
+    <div class="card pad inv">
+      <div class="l"><span class="d">Khách VN · hạn trong ngày</span><b>${SET.deadline_vn_cutoff_time}</b></div>
+      <div class="l"><span class="d">Đến muộn · hạn sáng hôm sau</span><b>${SET.deadline_vn_next_morning}</b></div>
+      <div class="l"><span class="d">Khách nước ngoài</span><b>${SET.deadline_foreign_hours} giờ</b></div>
+    </div>
+    <div class="xs muted" style="margin-top:8px">
+      Không hardcode trong code — quy định đổi thì sửa ở đây.</div>
+
+    <div class="sec">Mẫu tin Zalo</div>
+    <div class="lst">${Object.entries(TPL).map(([k,t])=>`
+      <button class="li" onclick="openZalo('${k}',1,${STAYS[0]?STAYS[0].id:'null'})">
+        <span class="av">💬</span>
+        <span style="flex:1"><span class="tt">${t.name}</span>
+          <span class="ds">${t.body.split('\n')[0].slice(0,38)}…</span></span>
+        <span class="muted">›</span></button>`).join('')}</div>
+    <div class="xs muted" style="margin-top:8px">
+      App không tự gửi tin. Mẫu tin không bao giờ chứa ảnh CCCD hay số giấy tờ.</div>
+
+    <div class="sec">Dung lượng & sao lưu</div>
+    <div class="card pad">
+      <div class="row sp small" style="margin-bottom:6px">
+        <span>Supabase Storage</span>
+        <b class="num">${(SET.storage_used/1e6).toFixed(0)} MB / 1 GB</b></div>
+      <div class="bar2"><i class="${pct>=80?'d':pct>=60?'w':''}" style="width:${pct}%"></i></div>
+      <div class="xs muted" style="margin-top:7px">${pct}% — cảnh báo khi vượt 80%</div>
+      <div style="border-top:1px solid var(--line2);margin:13px 0 11px"></div>
+      <div class="row sp small"><span>Xuất backup gần nhất</span>
+        <b>${dt(SET.last_backup)}</b></div>
+      ${bdays>7?`<div class="note d" style="margin-top:10px">
+        Đã ${bdays} ngày chưa xuất backup. Supabase Free <b>không có backup tự động</b>.</div>`:''}
+      <div class="xs muted" style="margin-top:9px">File backup <b>không chứa ảnh CCCD</b> hay ảnh giấy tờ —
+        chỉ gồm dữ liệu (phòng, giá, khách, hoá đơn, khai báo, kho…).</div>
+      <button class="btn" style="margin-top:12px" onclick="doBackup()">Xuất backup ngay</button>
+      <button class="btn sec" style="margin-top:9px"
+        onclick="toast('Bản thật: kiểm tra phục hồi và ghi vào backup_logs')">Thử phục hồi</button>
+      <button class="btn sec" style="margin-top:9px" onclick="openCccdClean()">Xoá ảnh CCCD cũ (6 tháng / 1 năm)</button>
+    </div>
+
+    <div class="row sp" style="margin:22px 0 10px"><span class="sec" style="margin:0">Thông tin nhà nghỉ</span>
+      <button class="btn sm" onclick="openHotel()">Sửa</button></div>
+    <div class="card pad inv">
+      <div class="l"><span class="d">Tên</span><b>${esc(SET.hotel_name)}</b></div>
+      <div class="l"><span class="d">Địa chỉ</span><b style="text-align:right;max-width:58%">${esc(SET.hotel_address)}</b></div>
+      <div class="l"><span class="d">Điện thoại</span><b>${esc(SET.hotel_phone)}</b></div>
+      <div class="l"><span class="d">Tài khoản nhận tiền</span>
+        <b>${esc(SET.bank_code)} ${esc(SET.bank_account_number)}</b></div>
+      <div class="l"><span class="d">Chủ tài khoản</span><b>${esc(SET.bank_account_name)}</b></div>
+    </div>
+    <div class="xs muted" style="margin-top:8px">
+      Mã VietQR sinh ngay trên máy từ số tài khoản này — không gọi API, không mất phí.
+      Tên và địa chỉ được dùng trong phiếu khai báo lưu trú và tin nhắn Zalo.</div>
+  </div>`;
+}
+/* ---------- don anh CCCD cu (chi chu; chi xoa ANH, giu ho so + hoa don + khai bao) ---------- */
+const CCCD_KB=600;   // uoc tinh ~2 anh x 300 KB
+let CL={days:365,ack:false};
+function lastActivity(cid){
+  let t=0;
+  STAYS.forEach(s=>{if(s.cust===cid||(s.occ||[]).includes(cid)) t=Math.max(t,+(s.out||s.exp));});
+  CONTR.forEach(c=>{if(c.cust===cid) t=Math.max(t,+c.end);});
+  return t||null;
+}
+function cccdBlocked(cid){
+  if(STAYS.some(s=>!s.out&&(s.cust===cid||(s.occ||[]).includes(cid)))) return 'đang lưu trú';
+  if(BOOK.some(b=>b.cust===cid&&BK_ACTIVE.includes(b.status))) return 'có đặt phòng sắp tới';
+  if(CONTR.some(c=>c.cust===cid&&c.end>NOW)) return 'đang có hợp đồng thuê tháng';
+  if(DECL.some(d=>d.cust===cid&&!['da_xac_nhan','khong_ap_dung'].includes(d.status))) return 'còn khai báo lưu trú chưa xong';
+  return '';
+}
+function cccdCandidates(days){
+  const cut=+NOW-D(days);
+  return CUST.filter(c=>c.doc&&!c.sys).map(c=>{
+    const la=lastActivity(c.id), blk=cccdBlocked(c.id);
+    return {c,la,blk,ok:!blk&&la!==null&&la<cut};
+  });
+}
+function openCccdClean(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ dọn được ảnh CCCD');
+  CL={days:SET.cccd_clean_days===180?180:365,ack:false}; drawCccdClean();
+}
+function drawCccdClean(){
+  const all=cccdCandidates(CL.days), ok=all.filter(x=>x.ok);
+  const mb=(ok.length*CCCD_KB/1000).toFixed(1);
+  const lb=CL.days<=180?'6 tháng':'1 năm';
+  sheet('Xoá ảnh CCCD cũ',`
+    <div class="note i" style="margin-bottom:14px">Chỉ xoá <b>ảnh CCCD (mặt trước, mặt sau)</b>.
+      Hồ sơ khách, hoá đơn, doanh thu, khai báo lưu trú, bảng giá, phòng và kho đều <b>giữ nguyên</b>.</div>
+    <div class="fld"><label>Xoá toàn bộ ảnh CCCD của khách đã rời đi hơn</label><div class="seg">
+      ${[[180,'6 tháng'],[365,'1 năm']].map(([d,l])=>
+        `<button class="${CL.days===d?'on':''}" onclick="CL.days=${d};CL.ack=false;drawCccdClean()">${l}</button>`).join('')}</div></div>
+    <div class="note" style="margin-bottom:14px"><b>Ảnh CCCD không nằm trong file backup</b>,
+      nên sau khi xoá sẽ không khôi phục được. Cần ảnh thì chụp lại khi khách quay lại.</div>
+    <div class="card pad" style="margin-bottom:14px">
+      <div class="row sp"><b>${ok.length} khách sẽ bị xoá ảnh</b><span class="muted small">~${mb} MB</span></div>
+      <div class="lst" style="margin-top:10px">${all.map(x=>`
+        <div class="li" style="${x.ok?'':'opacity:.55'}">
+          <span class="av">${initials(x.c.n)}</span>
+          <span style="flex:1;min-width:0"><span class="tt">${esc(x.c.n)}</span>
+            <span class="ds">${x.blk?'Giữ lại — '+x.blk
+              :x.la===null?'Giữ lại — chưa có lịch sử lưu trú'
+              :x.ok?'Rời đi '+dt(new Date(x.la))+' · sẽ xoá ảnh'
+              :'Giữ lại — rời đi '+dt(new Date(x.la))+', chưa đủ '+lb}</span></span>
+          <span class="ch ${x.ok?'r':'n'}">${x.ok?'xoá ảnh':'giữ'}</span></div>`).join('')
+        ||'<div class="ghost">Không có khách nào đang lưu ảnh CCCD.</div>'}</div>
+    </div>
+    <label class="row gap card pad" style="margin-bottom:13px">
+      <input type="checkbox" ${CL.ack?'checked':''} ${ok.length?'':'disabled'}
+        onchange="CL.ack=this.checked;drawCccdClean()">
+      <span style="flex:1"><b class="small">Tôi hiểu ảnh đã xoá không khôi phục được</b></span></label>
+    <button class="btn dgr" ${ok.length&&CL.ack?'':'disabled'} onclick="doCccdClean()">
+      Xoá ảnh CCCD hơn ${lb} · ${ok.length} khách</button>`);
+}
+function doCccdClean(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ dọn được ảnh CCCD');
+  if(!CL.ack) return toast('Hãy tích xác nhận');
+  const ok=cccdCandidates(CL.days).filter(x=>x.ok);
+  if(!ok.length) return toast('Không có ảnh nào đủ điều kiện dọn');
+  ok.forEach(x=>{x.c.doc=false;});
+  SET.storage_used=Math.max(0,SET.storage_used-ok.length*CCCD_KB*1000);
+  SET.cccd_clean_days=CL.days;
+  audit('cccd.cleanup',`Xoá ảnh CCCD ${ok.length} khách (rời đi > ${CL.days} ngày): ${ok.map(x=>x.c.n).join(', ')}`);
+  closeSheet(); render();
+  toast(`Đã xoá ảnh CCCD của ${ok.length} khách · giải phóng ~${(ok.length*CCCD_KB/1000).toFixed(1)} MB`);
+}
+let HF={};
+const BANKS=['VCB','TCB','MB','BIDV','CTG','ACB','VPB','TPB','STB','AGR','SHB','VIB','OCB','MSB','HDB'];
+const noAccent=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+function openHotel(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ sửa được thông tin này');
+  HF={name:SET.hotel_name,addr:SET.hotel_address,phone:SET.hotel_phone,
+      bank:SET.bank_code,acc:SET.bank_account_number,holder:SET.bank_account_name};
+  drawHotel();
+}
+function hotelCheck(){
+  const e={};
+  if(!HF.name.trim()) e.name='Nhập tên nhà nghỉ';
+  if(!HF.addr.trim()) e.addr='Nhập địa chỉ';
+  const ph=HF.phone.replace(/[\s.\-]/g,'');
+  if(!/^0\d{9,10}$/.test(ph)) e.phone='Số điện thoại gồm 10–11 số, bắt đầu bằng 0';
+  if(!/^[A-Za-z]{2,10}$/.test(HF.bank.trim())) e.bank='Mã ngân hàng gồm 2–10 chữ cái, ví dụ VCB, MB';
+  const ac=HF.acc.replace(/\s/g,'');
+  if(!/^\d{6,20}$/.test(ac)) e.acc='Số tài khoản gồm 6–20 chữ số';
+  if(!/^[A-Za-z ]{3,}$/.test(noAccent(HF.holder).trim())) e.holder='Nhập tên chủ tài khoản';
+  return e;
+}
+function drawHotel(){
+  const e=hotelCheck(), er=k=>e[k]?`<div class="xs" style="color:var(--danger);margin-top:5px">${e[k]}</div>`:'';
+  sheet('Sửa thông tin nhà nghỉ',`
+    <div class="fld"><label>Tên nhà nghỉ</label>
+      <input class="in" value="${esc(HF.name)}" oninput="HF.name=this.value;hotelLive()">${er('name')}</div>
+    <div class="fld"><label>Địa chỉ</label>
+      <input class="in" value="${esc(HF.addr)}" oninput="HF.addr=this.value;hotelLive()">${er('addr')}</div>
+    <div class="fld"><label>Điện thoại</label>
+      <input class="in" inputmode="tel" value="${esc(HF.phone)}" oninput="HF.phone=this.value;hotelLive()">${er('phone')}</div>
+    <div class="sec" style="margin:18px 0 9px">Tài khoản nhận tiền (VietQR)</div>
+    <div class="fld"><label>Ngân hàng (mã)</label>
+      <input class="in" list="bankList" value="${esc(HF.bank)}" oninput="HF.bank=this.value.toUpperCase();hotelLive()">
+      <datalist id="bankList">${BANKS.map(b=>`<option value="${b}">`).join('')}</datalist>${er('bank')}</div>
+    <div class="fld"><label>Số tài khoản</label>
+      <input class="in num" inputmode="numeric" value="${esc(HF.acc)}" oninput="HF.acc=this.value;hotelLive()">${er('acc')}</div>
+    <div class="fld"><label>Tên chủ tài khoản (không dấu, viết hoa)</label>
+      <input class="in" value="${esc(HF.holder)}" oninput="HF.holder=this.value;hotelLive()">${er('holder')}</div>
+    <div class="note" style="margin-bottom:13px"><b>Kiểm tra kỹ số tài khoản.</b> Khách sẽ chuyển tiền theo mã QR
+      sinh từ số này; sai số là tiền chuyển nhầm người.</div>
+    <button class="btn" id="hotelBtn" ${Object.keys(e).length?'disabled':''} onclick="saveHotel()">Lưu thông tin</button>`);
+}
+/* kiem tra khi go, chi ve lai neu trang thai hop le/khong hop le doi, de khong mat con tro */
+function hotelLive(){
+  const ok=!Object.keys(hotelCheck()).length, b=document.getElementById('hotelBtn');
+  if(b) b.disabled=!ok;
+}
+function saveHotel(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ sửa được thông tin này');
+  const e=hotelCheck(); if(Object.keys(e).length) return toast(Object.values(e)[0]);
+  const nw={hotel_name:HF.name.trim(),hotel_address:HF.addr.trim(),
+    hotel_phone:HF.phone.replace(/\s+/g,' ').trim(),bank_code:HF.bank.trim().toUpperCase(),
+    bank_account_number:HF.acc.replace(/\s/g,''),bank_account_name:noAccent(HF.holder).trim().toUpperCase().replace(/\s+/g,' ')};
+  const ch=Object.keys(nw).filter(k=>nw[k]!==SET[k]);
+  if(!ch.length){closeSheet();return toast('Không có thay đổi');}
+  ch.forEach(k=>audit('settings.'+k,`${SET[k]} → ${nw[k]}`));
+  Object.assign(SET,nw);
+  closeSheet(); render(); toast('Đã lưu thông tin nhà nghỉ');
+}
+let PV=null;
+const DEFAULT_PORTAL='https://tbltkbtt.bocongan.gov.vn/';
+
+function drawPortalMsg(){
+  const el=document.getElementById('portalMsg'); if(!el) return;
+  const v=PV===null?SET.police_portal_url:PV;
+  const c=checkPortal(v);
+  el.innerHTML=c.ok
+    ? `<div class="xs" style="color:var(--jade)">Địa chỉ hợp lệ · HTTPS</div>`
+    : `<div class="xs" style="color:var(--danger)">${esc(c.msg)}</div>`;
+}
+function savePortal(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ sửa được địa chỉ cổng khai báo');
+  const el=document.getElementById('portalUrl');
+  const v=(el?el.value:PV||'').trim();
+  const c=checkPortal(v);
+  if(!c.ok) return toast(c.msg);
+  if(c.url===SET.police_portal_url) return toast('Địa chỉ không thay đổi');
+  const old=SET.police_portal_url;
+  SET.police_portal_url=c.url;
+  SET.police_portal_url_at=new Date();
+  SET.police_portal_url_by='Chủ nhà nghỉ';
+  audit('settings.police_portal_url',`${old} → ${c.url}`);
+  PV=null; render(); toast('Đã lưu địa chỉ cổng khai báo');
+}
+function resetPortal(){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ sửa được địa chỉ cổng khai báo');
+  PV=DEFAULT_PORTAL;
+  const el=document.getElementById('portalUrl');
+  if(el) el.value=DEFAULT_PORTAL;
+  drawPortalMsg(); toast('Đã điền địa chỉ mặc định — bấm Lưu để áp dụng');
+}
+
+function setRate(k,v){ RATES[PE.tp][PE.rt][k]=v; saveRates(); render(); toast('Đã cập nhật giá'); }
+
+let UF={};
+function openUtility(id){
+  if(!isOwner()) return toast('Chỉ chủ nhà nghỉ sửa được giá điện nước');
+  const c=CONTR.find(x=>x.id===id);
+  UF={id,e:c.e_rate,w:c.w_rate,mode:c.w_mode,other:c.other,rent:c.rent};
+  drawUtility();
+}
+function drawUtility(){
+  const c=CONTR.find(x=>x.id===UF.id), cu=C(c.cust);
+  const kwh=60, m3=6, ppl=2;  /* mức dùng tham khảo để xem trước */
+  const eAmt=kwh*UF.e, wAmt=UF.mode==='khoi'?m3*UF.w:ppl*UF.w;
+  const tot=UF.rent+eAmt+wAmt+UF.other;
+  sheet('Giá điện nước · '+c.room,`
+    <div class="row gap" style="margin-bottom:13px">
+      <span class="ch b">${c.code}</span><span class="ch">${esc(cu.n)}</span></div>
+
+    <div class="fld"><label>Tiền thuê mỗi tháng (đồng)</label>
+      <input class="in num" inputmode="numeric" value="${UF.rent}"
+        oninput="UF.rent=parseInt(this.value.replace(/\D/g,''))||0" onchange="drawUtility()"></div>
+
+    <div class="fld"><label>Giá điện (đồng/kWh)</label>
+      <input class="in num" inputmode="numeric" value="${UF.e}"
+        oninput="UF.e=parseInt(this.value.replace(/\D/g,''))||0" onchange="drawUtility()"></div>
+
+    <div class="fld"><label>Cách tính nước</label><div class="seg">
+      <button class="${UF.mode==='khoi'?'on':''}" onclick="UF.mode='khoi';drawUtility()">Theo khối</button>
+      <button class="${UF.mode==='nguoi'?'on':''}" onclick="UF.mode='nguoi';drawUtility()">Theo người</button>
+    </div></div>
+
+    <div class="fld"><label>Giá nước (đồng/${UF.mode==='khoi'?'khối':'người/tháng'})</label>
+      <input class="in num" inputmode="numeric" value="${UF.w}"
+        oninput="UF.w=parseInt(this.value.replace(/\D/g,''))||0" onchange="drawUtility()"></div>
+
+    <div class="fld"><label>Phí khác mỗi tháng</label>
+      <input class="in num" inputmode="numeric" value="${UF.other}"
+        oninput="UF.other=parseInt(this.value.replace(/\D/g,''))||0" onchange="drawUtility()"></div>
+
+    <div class="card pad inv" style="margin:16px 0">
+      <div class="xs muted" style="margin-bottom:8px">
+        XEM TRƯỚC · mức dùng tham khảo ${kwh} kWh, ${UF.mode==='khoi'?m3+' khối nước':ppl+' người'}</div>
+      <div class="l"><span class="d">Tiền thuê</span><span class="num">${vnd(UF.rent)}</span></div>
+      <div class="l"><span class="d">Điện<span class="q">${kwh} kWh × ${vnd0(UF.e)}</span></span>
+        <span class="num">${vnd(eAmt)}</span></div>
+      <div class="l"><span class="d">Nước<span class="q">${UF.mode==='khoi'?m3+' khối':ppl+' người'} × ${vnd0(UF.w)}</span></span>
+        <span class="num">${vnd(wAmt)}</span></div>
+      <div class="l"><span class="d">Phí khác</span><span class="num">${vnd(UF.other)}</span></div>
+      <div class="l tot"><span class="d">Tổng một tháng</span><span class="num">${vnd(tot)}</span></div>
+    </div>
+
+    <div class="note i" style="margin-bottom:14px">Giá mới chỉ áp cho <b>kỳ chưa chốt</b>.
+      Hoá đơn đã chốt của các kỳ trước không bị thay đổi.</div>
+
+    <button class="btn" onclick="saveUtility()">Lưu giá cho hợp đồng này</button>`);
+}
+function saveUtility(){
+  const c=CONTR.find(x=>x.id===UF.id);
+  Object.assign(c,{e_rate:UF.e,w_rate:UF.w,w_mode:UF.mode,other:UF.other,rent:UF.rent});
+  closeSheet(); render(); toast('Đã lưu giá cho '+c.room);
+}
+function resetRates(){
+  RATES=JSON.parse(JSON.stringify(DEFAULT_RATES)); saveRates(); render(); toast('Đã khôi phục giá mẫu');
+}
+function doBackup(){
+  SET.last_backup=new Date(NOW);
+  closeSheet(); render();
+  toast('Bản thật: tải file đã mã hoá về máy — hãy lưu ra Drive/USB');
+}
+
+/* =====================================================================
+   CHIA SE ZALO  (khong tu gui)
+   ===================================================================== */
+const TPL={
+  xac_nhan_dat_phong:{name:'Xác nhận đặt phòng',body:
+`Xin chào {ten_khach},
+
+{ten_nha_nghi} xác nhận thông tin đặt phòng:
+
+Phòng: {so_phong}
+Ngày nhận: {ngay_nhan}
+Giờ nhận: {gio_nhan}
+Ngày trả: {ngay_tra}
+Giờ trả: {gio_tra}
+Giá thuê dự kiến: {so_tien}
+Tiền cọc: {tien_coc}
+
+Cảm ơn quý khách!
+Liên hệ: {sdt_nha_nghi}`},
+  nhac_dat_phong:{name:'Nhắc đặt phòng',body:
+`Xin chào {ten_khach},
+
+{ten_nha_nghi} xin nhắc lịch đặt phòng: phòng {so_phong}, nhận ngày {ngay_nhan} lúc {gio_nhan}.
+
+Nếu cần thay đổi, quý khách phản hồi giúp.
+Liên hệ: {sdt_nha_nghi}`},
+  xac_nhan_nhan_phong:{name:'Xác nhận nhận phòng',body:
+`Xin chào {ten_khach},
+
+Quý khách đã nhận phòng {so_phong} lúc {gio_nhan} ngày {ngay_nhan}.
+Giờ trả phòng dự kiến: {gio_tra} ngày {ngay_tra}.
+
+Chúc quý khách nghỉ ngơi thoải mái!`},
+  nhac_tra_phong:{name:'Nhắc trả phòng',body:
+`Xin chào {ten_khach},
+
+{ten_nha_nghi} xin nhắc giờ trả phòng {so_phong}: {gio_tra} ngày {ngay_tra}.
+
+Nếu quý khách muốn ở thêm, vui lòng cho chúng tôi biết sớm.
+Cảm ơn quý khách!`},
+  nhac_tien_thue_thang:{name:'Nhắc tiền thuê tháng',body:
+`Xin chào {ten_khach},
+
+{ten_nha_nghi} xin thông báo tiền thuê phòng {so_phong} kỳ {ky}:
+
+Số tiền: {so_tien}
+Hạn thanh toán: {ngay_den_han}
+
+Cảm ơn quý khách!
+Liên hệ: {sdt_nha_nghi}`},
+  nhac_qua_han:{name:'Nhắc thanh toán quá hạn',body:
+`Xin chào {ten_khach},
+
+Phòng {so_phong} còn khoản chưa thanh toán: {con_lai}.
+Hạn thanh toán: {ngay_den_han}.
+
+Quý khách vui lòng thanh toán giúp chúng tôi. Xin cảm ơn!`},
+  nhac_het_han_hop_dong:{name:'Nhắc hết hạn hợp đồng',body:
+`Xin chào {ten_khach},
+
+Hợp đồng thuê phòng {so_phong} sẽ hết hạn ngày {ngay_het_han}.
+
+Quý khách cho biết có tiếp tục gia hạn không, để chúng tôi sắp xếp.
+Cảm ơn quý khách!`}
+};
+let ZL={};
+function openZalo(key,cid,sid,bid,ctid){
+  const c=C(cid), s=sid?S(sid):null, b=bid?BOOK.find(x=>x.id===bid):null,
+        ct=ctid?CONTR.find(x=>x.id===ctid):null;
+  const src=s||b||{};
+  const inD=src.in||NOW, outD=src.exp||src.out||NOW;
+  const pr=s?calcPrice(s.room,s.rt,s.in,s.exp,s.guests,s.exp):null;
+  const V={
+    ten_khach:c.n, ten_nha_nghi:SET.hotel_name, sdt_nha_nghi:SET.hotel_phone,
+    so_phong:src.room||(ct?ct.room:'—'),
+    ngay_nhan:dt(inD), gio_nhan:hm(inD), ngay_tra:dt(outD), gio_tra:hm(outD),
+    so_tien:vnd(ct?ct.rent:(pr&&pr.ok?pr.sub:0)),
+    tien_coc:vnd(b?b.dep:0), con_lai:vnd(0),
+    ky:`${p2(NOW.getMonth()+1)}/${NOW.getFullYear()}`,
+    ngay_den_han:ct?`ngày ${ct.due}/${p2(NOW.getMonth()+1)}`:dt(NOW),
+    ngay_het_han:ct?dt(ct.end):'—'
+  };
+  let body=TPL[key].body.replace(/\{(\w+)\}/g,(m,k)=>V[k]!==undefined?V[k]:m);
+  ZL={key,cid,body};
+  drawZalo();
+}
+function drawZalo(){
+  const c=C(ZL.cid);
+  const phone=(c.p||'').replace(/\D/g,'');
+  sheet('Gửi Zalo · '+TPL[ZL.key].name,`
+    <div class="row gap" style="margin-bottom:13px">
+      <span class="av">${initials(c.n)}</span>
+      <span style="flex:1"><b class="small">${esc(c.n)}</b>
+        <span class="xs muted" style="display:block">${esc(c.p||'chưa có số')}</span></span></div>
+
+    <div class="fld"><label>Nội dung — sửa được trước khi gửi</label>
+      <textarea class="in" rows="13" style="line-height:1.55"
+        oninput="ZL.body=this.value">${esc(ZL.body)}</textarea></div>
+
+    <div class="btns" style="margin-bottom:9px">
+      <button class="btn" onclick="copy(ZL.body,'Đã copy tin nhắn');logShare('copy')">Copy tin</button>
+      <button class="btn sec" onclick="shareDev()">Chia sẻ</button></div>
+    ${phone?`<a class="btn sec" href="https://zalo.me/${phone}" target="_blank" rel="noopener"
+       onclick="logShare('mo_zalo')">Mở Zalo với ${esc(c.p)} ↗</a>`
+      :`<div class="note">Khách chưa có số điện thoại nên không mở được Zalo.</div>`}
+
+    <div class="note i" style="margin-top:14px">
+      App <b>không tự gửi</b> và <b>không biết</b> khách đã nhận chưa. Nhật ký chỉ ghi
+      “đã soạn” và “bạn tự đánh dấu đã gửi” — không bao giờ khẳng định Zalo gửi thành công.
+    </div>
+    <button class="btn sec" style="margin-top:12px" onclick="logShare('danh_dau',1)">
+      Tôi đã gửi xong</button>`);
+}
+function shareDev(){
+  if(navigator.share){
+    navigator.share({text:ZL.body}).then(()=>logShare('chia_se_thiet_bi')).catch(()=>{});
+  }else{ copy(ZL.body,'Thiết bị không hỗ trợ chia sẻ — đã copy'); logShare('copy'); }
+}
+function logShare(ch,done){
+  if(done){ closeSheet(); toast('Đã ghi nhật ký: bạn đánh dấu đã gửi'); }
+}
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+const SUBS={'tong-quan':()=>`${SET.hotel_name} · ${dt(NOW)}`,
+  'phong':()=>`${roomCount('trong')} trống · ${roomCount('dang_thue')} đang thuê`,
+  'luu-tru':()=>`${declPending().length} chưa khai${declOver().length?' · '+declOver().length+' quá hạn':''}`,
+  'thu-chi':()=>`Tháng ${p2(NOW.getMonth()+1)}/${NOW.getFullYear()}`};
+function render(){
+  const V={'tong-quan':vDashboard,'phong':vRooms,'luu-tru':vResidence,'thu-chi':vFinance,
+    'dat-phong':vBookings,'khach-hang':vCustomers,'thue-thang':vMonthly,
+    'mini-bar':vMinibar,'bao-cao':vReports,'cai-dat':vSettings}[VIEW]||vDashboard;
+  document.getElementById('app').innerHTML=V();
+  if(VIEW==='cai-dat'){ PV=null; drawPortalMsg(); }
+  document.getElementById('hdT').textContent=TITLES[VIEW]||'Tổng quan';
+  document.getElementById('hdS').textContent=(SUBS[VIEW]||(()=>''))();
+  document.getElementById('roleBtn').innerHTML=
+    isOwner()?'👑 <b>Chủ</b>':'🧑‍💼 <b>Nhân viên</b>';
+  renderNav();
+}
+render();
+</script>
+</body>
+</html>
