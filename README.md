@@ -16,5 +16,5 @@ Hệ thống quản lý nhà nghỉ 16 phòng: tiếng Việt, VND, múi giờ A
 - Chưa có file cài `.exe` (cần đóng gói Electron trên máy Windows).
 
 ## Triển khai (miễn phí)
-App là file HTML tĩnh, **không phải Streamlit**. Dùng Cloudflare Pages hoặc GitHub Pages:
+`streamlit_app.py` nạp `desktop/index.html` để chạy trên Streamlit Community Cloud (Main file path = `streamlit_app.py`, branch `main`). Giao diện vẫn là HTML/JavaScript. Cách khác:
 - Cloudflare Pages: kết nối repo, Framework preset = None, Build command để trống, **Build output directory = `desktop`**.
