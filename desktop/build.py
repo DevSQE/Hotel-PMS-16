@@ -28,6 +28,6 @@ head=src[:src.index('<style>')]
 head=head.replace('Mini Hotel PMS 16 — Demo','Mini Hotel PMS 16 — Windows')
 base=src[src.index('<style>')+7:src.index('</style>')]
 html=head+'<style>'+css+'</style>\n</head>\n<body>\n'+shell+'\n<i id="hdS" style="display:none"></i>\n<script>'+js+'\n'+L+init+'</script>\n</body>\n</html>\n'
-open(R+'desktop/app.html','w',encoding='utf-8').write(html)
+open(R+'desktop/index.html','w',encoding='utf-8').write(html)
 open('/tmp/desk.js','w',encoding='utf-8').write(js+'\n'+L)
 print(len(html))

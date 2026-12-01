@@ -4,7 +4,7 @@ Hệ thống quản lý nhà nghỉ 16 phòng: tiếng Việt, VND, múi giờ A
 
 ## Cấu trúc
 - `desktop/` — giao diện Windows (HTML một file, bọc được trong Electron)
-  - `app.html`: bản đã ghép, mở thẳng bằng trình duyệt để chạy thử (dữ liệu mẫu trong bộ nhớ)
+  - `index.html`: bản đã ghép, mở thẳng bằng trình duyệt để chạy thử (dữ liệu mẫu trong bộ nhớ)
   - `layer1..5.js`, `desktop.css`, `shell.html`: mã nguồn từng lớp giao diện
   - `build.py`: ghép `demo/index.html` + các lớp thành `app.html` (`python3 desktop/build.py`)
 - `demo/index.html` — bản demo di động, chứa toàn bộ logic nghiệp vụ (tính giá, kho, hoá đơn, CCCD…)
@@ -14,3 +14,7 @@ Hệ thống quản lý nhà nghỉ 16 phòng: tiếng Việt, VND, múi giờ A
 - Dữ liệu trong demo là dữ liệu mẫu; bản thật cần nối Supabase theo bộ SQL.
 - Ứng dụng không tự gửi khai báo lưu trú lên cổng Công an.
 - Chưa có file cài `.exe` (cần đóng gói Electron trên máy Windows).
+
+## Triển khai (miễn phí)
+App là file HTML tĩnh, **không phải Streamlit**. Dùng Cloudflare Pages hoặc GitHub Pages:
+- Cloudflare Pages: kết nối repo, Framework preset = None, Build command để trống, **Build output directory = `desktop`**.
