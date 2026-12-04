@@ -27,7 +27,7 @@ def seed() -> dict:
     """Website mới nguyên: có 16 phòng (đều trống) và bảng giá trống. Không có khách, giao dịch, đồ uống."""
     db = {"seq": {"stay": 0, "inv": 0, "order": 0, "pay": 0, "cust": 0, "dep": 0, "room": 0, "prod": 0},
           "rooms": [], "customers": [], "identity": [], "stays": [], "invoices": [], "payments": [],
-          "orders": [], "deposits": [], "products": [], "rates": blank_rates(), "audit": []}
+          "orders": [], "deposits": [], "products": [], "rates": blank_rates(), "audit": [], "help_articles": {}, "help_progress": []}
     for i, (code, fl, tp, mg) in enumerate(ROOMS, 1):
         db["rooms"].append({"id": i, "code": code, "floor": fl, "room_type": tp, "max_guests": mg, "status": "trong",
                             "needs_cleaning": False, "sort_order": i, "is_active": True})
@@ -256,6 +256,33 @@ class DemoDB:
                                        "deposit_applied": 0, "total": o["total"], "status": "da_chot", "issued_at": now_vn()})
             o["invoice_id"] = inv_id
         return {"ok": True, "invoice_id": inv_id, "total": o["total"], "canh_bao_ton_kho": low}
+
+    # ------------------------------------------------------------ hướng dẫn
+    def fn_help_list(self):
+        rows = list(self.s["help_articles"].values())
+        if self.role != "owner":
+            rows = [a for a in rows if a.get("published", True) and a.get("roles") == "all"]
+        sup = [a["slug"] for a in self.s["help_articles"].values() if not a.get("published", True) or a.get("roles") != "all"]
+        return {"articles": [dict(a) for a in rows], "suppressed": sup}
+
+    def fn_help_save_article(self, p_article):
+        self._owner()
+        a = dict(p_article)
+        slug = str(a.get("slug", "")).strip()
+        if not slug or not str(a.get("title", "")).strip() or not str(a.get("purpose", "")).strip():
+            raise DemoError("Can ma bai, tieu de va muc dich.")
+        if a.get("roles") not in ("all", "owner"):
+            raise DemoError("Vai tro hien thi khong hop le.")
+        old = self.s["help_articles"].get(slug)
+        a["version"] = int((old or a).get("version", 0)) + 1
+        self.s["help_articles"][slug] = a
+        return {"ok": True, "slug": slug, "version": a["version"]}
+
+    def fn_help_mark_progress(self, p_slug, p_done=True):
+        key = (self.s.get("uid", "demo"), p_slug)
+        if p_done and key not in self.s["help_progress"]:
+            self.s["help_progress"].append(key)
+        return {"ok": True}
 
     # ------------------------------------------------------------ thiết lập (chỉ chủ)
     def _owner(self):
